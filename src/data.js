@@ -69,9 +69,10 @@ export function parseRaw(raw) {
 // finds the highest tier that name is ever required at — the tier worth
 // evolving toward early, since the same droid slot gets reused at
 // progressively higher tiers across later rebirth steps.
-export function buildCycleRoadmap(rows) {
+export function buildCycleRoadmap(rows, startStep = 1) {
   const byName = new Map();
   rows.forEach((row) => {
+    if (row.step < startStep) return;
     parseRaw(row.raw).forEach(({ name, tier }) => {
       if (!byName.has(name)) byName.set(name, []);
       byName.get(name).push({ step: row.step, tier });
@@ -91,7 +92,7 @@ export function buildCycleRoadmap(rows) {
 // Dev-only safety net: a hand-edit to droid-data.json that adds a droid name
 // without a matching rarity/type entry fails silently in the UI (renders "—")
 // rather than erroring, so surface it loudly here instead.
-if (import.meta.env.DEV) {
+if (import.meta.env?.DEV) {
   const missingRarity = new Set();
   const missingType = new Set();
   CYCLES.forEach((cycle) => {

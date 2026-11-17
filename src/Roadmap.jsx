@@ -11,6 +11,9 @@ export default function Roadmap() {
   const [persisted] = useState(() => loadPersistedState() || {});
   const [dark, setDark] = useState(() => persisted.dark ?? true);
   const [cycle, setCycle] = useState(() => (persisted.cycle && persisted.cycle <= CYCLES.length ? persisted.cycle : 1));
+  const [startSteps, setStartSteps] = useState({});
+  const startStep = startSteps[cycle] ?? 1;
+  const [startInput, setStartInput] = useState('1');
 
   useEffect(() => {
     savePersistedState({ ...persisted, dark, cycle });
@@ -20,7 +23,7 @@ export default function Roadmap() {
   const stepCount = CYCLES[cycle - 1].length;
 
   const roadmap = useMemo(() => {
-    return buildCycleRoadmap(CYCLES[cycle - 1]).map((d) => {
+    return buildCycleRoadmap(CYCLES[cycle - 1], startStep).map((d) => {
       const rarity = RARITY_BY_NAME[d.name] || '';
       const rawRarityColor = RARITY_COLOR[rarity] || theme.textSecondary;
       return {
@@ -31,7 +34,7 @@ export default function Roadmap() {
         lastStep: d.occurrences[d.occurrences.length - 1].step,
       };
     });
-  }, [cycle, dark]);
+  }, [cycle, startStep, dark]);
 
   // Two decisions matter: a droid reused at a higher tier later is worth
   // evolving (and worth buying a better copy of), a droid that appears once
@@ -98,7 +101,7 @@ export default function Roadmap() {
           </a>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
             <h1 style={{ fontSize: 23, fontWeight: 800, margin: 0, letterSpacing: '-0.02em' }}>Rebirth Roadmap</h1>
-            <span style={{ fontSize: 12, color: theme.textMuted }}>Every droid in the cycle on one timeline — keep, evolve, or sell</span>
+            <span style={{ fontSize: 12, color: theme.textMuted }}>Remaining droids on one timeline — keep, evolve, or sell</span>
           </div>
         </div>
 
@@ -106,7 +109,7 @@ export default function Roadmap() {
           {CYCLES.map((_, i) => i + 1).map((n) => (
             <button
               key={n}
-              onClick={() => setCycle(n)}
+              onClick={() => { setCycle(n); setStartInput(String(startSteps[n] ?? 1)); }}
               style={{
                 padding: '9px 15px', borderRadius: 9,
                 border: `1px solid ${n === cycle ? theme.accent : theme.pillBorder}`,
@@ -120,6 +123,30 @@ export default function Roadmap() {
           ))}
         </div>
 
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <label htmlFor="roadmap-rebirth" style={{ fontSize: 12, fontWeight: 700, color: theme.textSecondary }}>
+            Current rebirth level
+          </label>
+          <input
+            id="roadmap-rebirth"
+            type="number"
+            min="1"
+            max={stepCount}
+            value={startInput}
+            onChange={(event) => {
+              const value = event.target.value;
+              setStartInput(value);
+              if (value !== '') {
+                const step = Math.max(1, Math.min(stepCount, Number.parseInt(value, 10) || 1));
+                setStartSteps((current) => ({ ...current, [cycle]: step }));
+              }
+            }}
+            onBlur={() => setStartInput(String(startStep))}
+            style={{ width: 70, padding: '8px 10px', borderRadius: 9, border: `1px solid ${theme.border}`, background: theme.inputBg, color: theme.text, fontSize: 13 }}
+          />
+          <span style={{ fontSize: 12, color: theme.textMuted }}>Includes RB {startStep} and later in Cycle {cycle}</span>
+        </div>
+
         <div
           style={{
             background: theme.cardBg, borderRadius: 14, padding: '12px 16px', fontSize: 12.5,
@@ -127,18 +154,18 @@ export default function Roadmap() {
           }}
         >
           <div>
-            Each row is one droid across all {stepCount} rebirths of this cycle. A dot is a rebirth that needs it, colored by the tier it's
+            Each row is one droid needed from RB {startStep} through RB {stepCount}. A dot is a rebirth that needs it, colored by the tier it's
             needed at; the <strong style={{ color: theme.text }}>solid line runs until the last time you need it</strong>, and the{' '}
             <strong style={{ color: theme.sellFg }}>red dashed tail is dead weight</strong> — safe to sell from there on.
           </div>
           <div>
-            <strong style={{ color: theme.keepFg }}>{keeperCount} keepers</strong> come back at a higher tier later, banded by how far they
+            <strong style={{ color: theme.keepFg }}>{keeperCount} keepers</strong> recur in the remaining rebirths, banded by how far they
             must eventually evolve · <strong style={{ color: theme.sellFg }}>{oneOffCount} one-offs</strong> sit in the bottom band with a
             single dot.
           </div>
         </div>
 
-        <TimelineChart theme={theme} bands={bands} stepCount={stepCount} />
+        <TimelineChart theme={theme} bands={bands} startStep={startStep} stepCount={stepCount} />
 
         <p style={{ margin: '4px 0 0', fontSize: 11, color: theme.textMuted, textAlign: 'center' }}>
           Requirements are community-sourced and may shift with updates — verify at the Rebirth Station before selling.
@@ -165,7 +192,7 @@ export default function Roadmap() {
 // lane per droid underneath. Lanes are grouped into bands by the ceiling tier
 // the droid eventually needs, so vertical position alone says how much to
 // invest in it, and the red tail after a lane's last dot says when to dump it.
-function TimelineChart({ theme, bands, stepCount }) {
+function TimelineChart({ theme, bands, startStep, stepCount }) {
   const wrapRef = useRef(null);
   const [avail, setAvail] = useState(0);
 
@@ -192,16 +219,17 @@ function TimelineChart({ theme, bands, stepCount }) {
   // readable step spacing and let the chart scroll horizontally under the
   // sticky name column.
   const fitWidth = Math.max(0, (avail || 900) - labelWidth - padLeft - padRight);
-  const stepWidth = Math.min(26, Math.max(11, fitWidth / (stepCount - 1)));
-  const chartWidth = padLeft + (stepCount - 1) * stepWidth + padRight;
-  const stepX = (step) => padLeft + (step - 1) * stepWidth;
+  const stepSpan = stepCount - startStep;
+  const stepWidth = Math.min(26, Math.max(11, fitWidth / Math.max(1, stepSpan)));
+  const chartWidth = padLeft + stepSpan * stepWidth + padRight;
+  const stepX = (step) => padLeft + (step - startStep) * stepWidth;
   const midY = rowHeight / 2;
   const dotR = narrow ? 3.4 : 3.8;
 
-  const tickSteps = Array.from({ length: stepCount }, (_, i) => i + 1).filter(
-    (s) => s === 1 || s === stepCount || s % 5 === 0
+  const tickSteps = Array.from({ length: stepSpan + 1 }, (_, i) => startStep + i).filter(
+    (s) => s === startStep || s === stepCount || s % 5 === 0
   );
-  const gridSteps = Array.from({ length: stepCount }, (_, i) => i + 1).filter((s) => s % 5 === 0 || s === 1);
+  const gridSteps = Array.from({ length: stepSpan + 1 }, (_, i) => startStep + i).filter((s) => s % 5 === 0 || s === startStep);
 
   const dotFill = (tier) => (tier === 'RAINBOW' ? `url(#${RAINBOW_DOT_GRADIENT_ID})` : TIER_DOT_COLOR[tier]);
   const totalWidth = labelWidth + chartWidth;

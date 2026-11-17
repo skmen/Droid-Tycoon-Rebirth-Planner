@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "node scripts/generate-rb-table.mjs && vite",
     "build": "node scripts/generate-rb-table.mjs && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test"
   },
   "dependencies": {
     "react": "^18.3.1",
