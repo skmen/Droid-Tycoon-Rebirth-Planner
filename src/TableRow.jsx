@@ -33,7 +33,8 @@ export default function TableRow({ theme, row, gridCols, showRarityCol, expanded
             paddingRight: 6,
           }}
         >
-          <FusionDroid name={row.name} />
+          <FusionDroid name={row.name} />{row.count > 1 && ` ×${row.count}`}
+          {row.fusion && <div style={{ fontSize: 11, color: theme.textSecondary }}>For <FusionDroid name={row.fusion} /></div>}
         </div>
         <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: theme.textSecondary, textAlign: 'center' }}>
           {row.step}
@@ -67,7 +68,7 @@ export default function TableRow({ theme, row, gridCols, showRarityCol, expanded
               whiteSpace: 'nowrap',
             }}
           >
-            {row.tier}
+            {row.fusion ? 'FUSION' : row.tier}
           </span>
         </div>
       </div>

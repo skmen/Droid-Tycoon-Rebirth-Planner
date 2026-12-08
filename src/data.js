@@ -94,6 +94,31 @@ export function parseRaw(raw) {
   return out;
 }
 
+// Recipe inputs have quantities, but the charts do not specify input tiers.
+export function remainingRequirements(rows, rebirth, inventory = []) {
+  const uses = [];
+  for (const row of rows) {
+    if (row.step <= rebirth) continue;
+    for (const { name, tier } of parseRaw(row.raw)) {
+      uses.push({ name, tier, step: row.step });
+      const recipe = FUSION_RECIPES[name];
+      if (!recipe || inventory.some((d) => d.name === name && tierCovers(d.tier, tier))) continue;
+      const counts = new Map();
+      for (const ingredient of recipe) counts.set(ingredient, (counts.get(ingredient) || 0) + 1);
+      for (const [ingredient, count] of counts) {
+        uses.push({ name: ingredient, step: row.step, fusion: name, count });
+      }
+    }
+  }
+  return uses;
+}
+
+export function describeRequirement(use) {
+  if (!use.fusion) return `RB ${use.step} (${use.tier})`;
+  const quantity = use.count > 1 ? ` ×${use.count}` : '';
+  return `Required for FUSION (RB ${use.step}, ${use.fusion})${quantity}`;
+}
+
 // For one cycle's rows, groups every droid requirement by droid name and
 // finds the highest tier that name is ever required at — the tier worth
 // evolving toward early, since the same droid slot gets reused at

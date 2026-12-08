@@ -1,4 +1,4 @@
-import { KYBER_COLORS, RARITY_BY_NAME, TIER_ORDER, TYPE_BY_NAME, highestRequiredTier, parseRaw, tierCovers } from './data.js';
+import { KYBER_COLORS, TIER_ORDER, TYPE_BY_NAME, describeRequirement, highestRequiredTier, parseRaw, remainingRequirements, tierCovers } from './data.js';
 
 export const TIERS = Object.keys(TIER_ORDER).sort((a, b) => TIER_ORDER[a] - TIER_ORDER[b]);
 
@@ -30,17 +30,11 @@ function copyPriority(tier, target) {
 
 export function recommendInventory(inventory, rows, rebirth) {
   const requirements = new Map();
-  const fusionGroups = new Map();
-  for (const d of inventory) {
-    const key = `${d.name}\u0000${RARITY_BY_NAME[d.name]}\u0000${d.tier}`;
-    fusionGroups.set(key, (fusionGroups.get(key) || 0) + 1);
-  }
-  for (const row of rows) {
-    if (row.step <= rebirth) continue;
-    for (const d of parseRaw(row.raw)) {
-      if (!requirements.has(d.name)) requirements.set(d.name, []);
-      requirements.get(d.name).push({ step: row.step, tier: d.tier });
-    }
+  const remaining = remainingRequirements(rows, rebirth, inventory);
+  for (const use of remaining) {
+    if (use.fusion) continue;
+    if (!requirements.has(use.name)) requirements.set(use.name, []);
+    requirements.get(use.name).push(use);
   }
   const targets = new Map();
   for (const [name, needed] of requirements) targets.set(name, highestRequiredTier(needed));
@@ -50,13 +44,7 @@ export function recommendInventory(inventory, rows, rebirth) {
     const previous = best.get(d.name);
     if (!previous || copyPriority(d.tier, target) > copyPriority(previous.tier, target)) best.set(d.name, d);
   }
-  return inventory.map((d) => {
-    const fusionCount = fusionGroups.get(`${d.name}\u0000${RARITY_BY_NAME[d.name]}\u0000${d.tier}`);
-    if (fusionCount >= 3 && d.tier !== 'KYBER') return {
-      ...d,
-      action: 'FUSE',
-      reason: `${fusionCount} matching ${d.tier} copies — fuse ${Math.floor(fusionCount / 3) === 1 ? 'a set of 3' : `${Math.floor(fusionCount / 3)} sets of 3`} before selling extras.`,
-    };
+  const recommendations = inventory.map((d) => {
     const needed = requirements.get(d.name) || [];
     if (!needed.length) return { ...d, action: 'SELL', reason: 'No remaining rebirth needs this droid.' };
     const target = targets.get(d.name);
@@ -76,7 +64,55 @@ export function recommendInventory(inventory, rows, rebirth) {
     const upgrade = !tierCovers(d.tier, target);
     return {
       ...d, action: upgrade ? 'UPGRADE' : 'KEEP', target, targetStep, next: needed[0],
-      reason: upgrade ? `Keep and upgrade to ${target} by RB ${targetStep}.` : `Keep through RB ${needed.at(-1).step}; ${target} covers every remaining requirement.`,
+      reason: upgrade ? `Keep and upgrade to ${target} by RB ${targetStep}.` : `Keep through RB ${needed.at(-1).step}; ${target} covers every remaining tier requirement.`,
     };
   });
+
+  // Set aside recipe copies before offering duplicate sales or three-copy fusions.
+  // Spend spare, lower-tier copies first, keeping direct rebirth targets available.
+  const reserved = new Set();
+  const recipeUses = remaining.filter((use) => use.fusion);
+  const ingredients = new Set(recipeUses.map((use) => use.name));
+  for (const use of recipeUses) {
+    const copies = recommendations.filter((d) => d.name === use.name);
+    if (!copies.length) continue;
+    const lastDirect = requirements.get(use.name)?.at(-1).step ?? 0;
+    const available = copies.filter((d) => !reserved.has(d.id) && (d.action === 'SELL' || lastDirect < use.step));
+    available.sort((a, b) => Number(b.action === 'SELL') - Number(a.action === 'SELL') || TIER_ORDER[a.tier] - TIER_ORDER[b.tier]);
+    const selected = available.slice(0, use.count);
+    const reason = describeRequirement(use);
+    for (const d of selected) {
+      reserved.add(d.id);
+      if (d.action === 'SELL') {
+        d.action = 'KEEP';
+        d.reason = reason;
+      } else {
+        d.reason += ` ${reason}`;
+      }
+    }
+    const missing = use.count - selected.length;
+    if (missing) {
+      const copy = selected[0] ?? copies.find((d) => d.id === best.get(use.name).id);
+      copy.reason += ` Gather ${missing} more for FUSION (RB ${use.step}, ${use.fusion}).`;
+    }
+  }
+
+  const groups = new Map();
+  for (const d of recommendations) {
+    if (reserved.has(d.id) || d.tier === 'KYBER') continue;
+    // A direct keeper also needs protection when spares are being reserved for recipes.
+    if (d.action !== 'SELL' && ingredients.has(d.name)) continue;
+    const key = `${d.name}\u0000${d.tier}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(d);
+  }
+  for (const group of groups.values()) {
+    if (group.length < 3) continue;
+    for (const d of group) {
+      d.action = 'FUSE';
+      d.reason = `${group.length} matching ${d.tier} copies available to fuse in sets of 3.`;
+      delete d.next;
+    }
+  }
+  return recommendations;
 }

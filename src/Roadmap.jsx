@@ -60,7 +60,7 @@ export default function Roadmap() {
         key: 'ONE_OFF',
         tier: null,
         label: 'ONE-OFF',
-        note: 'needed at a single rebirth — sell right after',
+        note: 'one direct rebirth requirement',
         droids: oneOffs.sort(byStep),
       });
     }
@@ -156,8 +156,7 @@ export default function Roadmap() {
         >
           <div>
             Each row is one droid needed from RB {startStep} through RB {stepCount}. A dot is a rebirth that needs it, colored by the tier it's
-            needed at; the <strong style={{ color: theme.text }}>solid line runs until the last time you need it</strong>, and the{' '}
-            <strong style={{ color: theme.sellFg }}>red dashed tail is dead weight</strong> — safe to sell from there on.
+            needed at. The solid line runs through its last direct requirement. Check <a href="/" style={{ color: theme.accent }}>Keep or sell?</a> for later fusion recipes that use it.
           </div>
           <div>
             <strong style={{ color: theme.keepFg }}>{keeperCount} keepers</strong> recur in the remaining rebirths, banded by how far they
@@ -287,7 +286,7 @@ function TimelineChart({ theme, bands, startStep, stepCount }) {
           <svg width="22" height="8">
             <line x1="0" y1="4" x2="22" y2="4" stroke={theme.sellFg} strokeWidth="1.6" strokeDasharray="3 3" />
           </svg>
-          <span style={{ fontSize: 10, fontWeight: 600, color: theme.textMuted }}>SAFE TO SELL</span>
+          <span style={{ fontSize: 10, fontWeight: 600, color: theme.textMuted }}>AFTER LAST DIRECT USE</span>
         </span>
       </div>
 

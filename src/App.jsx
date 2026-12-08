@@ -1,6 +1,6 @@
 import FusionDroid from './FusionDroid.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CYCLES, DARK, KYBER_COLORS, LIGHT, RARITY_BY_NAME, RARITY_COLOR, TIER_ORDER, TIER_STYLE, TYPE_BY_NAME, clampRebirth, parseRaw, tierCovers } from './data.js';
+import { CYCLES, DARK, KYBER_COLORS, LIGHT, RARITY_BY_NAME, RARITY_COLOR, TIER_ORDER, TIER_STYLE, TYPE_BY_NAME, clampRebirth, describeRequirement, parseRaw, remainingRequirements, tierCovers } from './data.js';
 import TableRow from './TableRow.jsx';
 import AdUnit from './AdUnit.jsx';
 import SettingsMenu from './SettingsMenu.jsx';
@@ -70,6 +70,7 @@ export default function App() {
 
   const theme = dark ? DARK : LIGHT;
   const rows = CYCLES[cycle - 1];
+  const remaining = useMemo(() => remainingRequirements(rows, rebirth), [rows, rebirth]);
   const showRarityCol = !isMobile;
   const gridCols = isMobile ? '1fr 56px 76px 92px' : '1fr 60px 85px 90px 100px';
 
@@ -101,9 +102,12 @@ export default function App() {
   const nextDroids = nextRow
     ? parseRaw(nextRow.raw).map((it) => {
         const decorated = decorate(it);
-        const laterOccurrences = rows
-          .filter((r) => r.step > nextRow.step)
-          .flatMap((r) => parseRaw(r.raw).filter((x) => x.name === it.name).map((x) => ({ ...x, step: r.step })));
+        const later = remaining.filter((use) => use.step > nextRow.step && use.name === it.name);
+        const laterOccurrences = later.filter((use) => !use.fusion);
+        if (later.some((use) => use.fusion)) {
+          return { ...decorated, badge: 'KEEP FOR FUSION', badgeBg: theme.unlockBg, badgeFg: theme.unlockFg,
+            note: later.map(describeRequirement).join(' · ') };
+        }
         const sameTierLater = laterOccurrences.find((x) => tierCovers(it.tier, x.tier));
         if (sameTierLater) {
           return { ...decorated, badge: '⚠ KEEP', badgeBg: theme.sellBg, badgeFg: theme.sellFg, note: `Needed again at RB ${sameTierLater.step}.` };
@@ -125,14 +129,7 @@ export default function App() {
       })
     : [];
 
-  let upcomingTable = [];
-  rows
-    .filter((r) => r.step > rebirth)
-    .forEach((r) => {
-      parseRaw(r.raw).forEach((it) => upcomingTable.push({ name: it.name, tier: it.tier, step: r.step }));
-    });
-  upcomingTable.sort((a, b) => a.step - b.step || a.name.localeCompare(b.name));
-  upcomingTable = upcomingTable.map(decorate);
+  let upcomingTable = remaining.map(decorate).sort((a, b) => a.step - b.step || a.name.localeCompare(b.name));
 
   const q = query.trim().toLowerCase();
   if (q) upcomingTable = upcomingTable.filter((r) => r.name.toLowerCase().includes(q));
@@ -166,10 +163,7 @@ export default function App() {
     const expanded = expandedName === r.name;
     let occurrencesText = '';
     if (expanded) {
-      const occ = rows
-        .filter((rr) => rr.step > rebirth)
-        .flatMap((rr) => parseRaw(rr.raw).filter((it) => it.name === r.name).map((it) => `RB ${rr.step} (${it.tier})`));
-      occurrencesText = occ.length ? `Needed at: ${occ.join(', ')}` : 'Not required again this cycle.';
+      occurrencesText = remaining.filter((use) => use.name === r.name).map(describeRequirement).join(' · ');
     }
     return { ...r, expanded, occurrencesText };
   });
@@ -202,22 +196,12 @@ export default function App() {
         detail: `"${query.trim()}" matches several droids: ${shown}. Type the full name or pick one from the suggestions.`,
       };
     } else {
-      const upcomingMatches = [];
-      const pastMatches = [];
-      const targetLower = targetName.toLowerCase();
-      rows.forEach((r) => {
-        parseRaw(r.raw).forEach((it) => {
-          if (it.name.toLowerCase() === targetLower) {
-            const entry = { ...it, step: r.step };
-            (r.step > rebirth ? upcomingMatches : pastMatches).push(entry);
-          }
-        });
-      });
-      upcomingMatches.sort((a, b) => a.step - b.step);
+      const upcomingMatches = remaining.filter((use) => use.name === targetName);
       if (upcomingMatches.length) {
-        const list = upcomingMatches.map((m) => `RB ${m.step} (${m.tier})`).join(', ');
-        verdict = { badge: '⚠ KEEP', bg: theme.sellBg, fg: theme.sellFg, detail: `Needed at: ${list}.` };
-      } else if (pastMatches.length) {
+        const fusion = upcomingMatches.some((use) => use.fusion);
+        verdict = { badge: fusion ? 'KEEP FOR FUSION' : '⚠ KEEP', bg: theme.sellBg, fg: theme.sellFg,
+          detail: upcomingMatches.map(describeRequirement).join(' · ') };
+      } else if (rows.some((r) => r.step <= rebirth && parseRaw(r.raw).some((d) => d.name === targetName))) {
         verdict = { badge: '✓ SAFE TO SELL', bg: theme.keepBg, fg: theme.keepFg, detail: 'Only needed earlier this cycle — not required again.' };
       } else {
         verdict = { badge: '✓ SAFE TO SELL', bg: theme.keepBg, fg: theme.keepFg, detail: `"${query.trim()}" isn't required anywhere in Cycle ${cycle}.` };
@@ -639,7 +623,7 @@ export default function App() {
                 </div>
                 {upcomingTable.map((row) => (
                   <TableRow
-                    key={`${row.step}-${row.tier}-${row.name}`}
+                    key={`${row.step}-${row.fusion ?? row.tier}-${row.name}`}
                     theme={theme}
                     row={row}
                     gridCols={gridCols}
