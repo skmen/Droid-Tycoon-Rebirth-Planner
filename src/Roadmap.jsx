@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { CYCLES, DARK, LIGHT, RARITY_BY_NAME, RARITY_COLOR, TIER_DOT_COLOR, TIER_ORDER, TIER_STYLE, TYPE_BY_NAME, buildCycleRoadmap } from './data.js';
+import { CYCLES, DARK, KYBER_COLORS, LIGHT, RARITY_BY_NAME, RARITY_COLOR, TIER_DOT_COLOR, TIER_ORDER, TIER_STYLE, TYPE_BY_NAME, buildCycleRoadmap, fusionRecipeText } from './data.js';
 import { loadPersistedState, savePersistedState } from './storage.js';
 import SettingsMenu from './SettingsMenu.jsx';
 
@@ -30,6 +30,7 @@ export default function Roadmap() {
         ...d,
         rarity: rarity || '—',
         rarityColor: rarity === 'COMMON' && dark ? '#ffffff' : rawRarityColor,
+        recipe: fusionRecipeText(d.name),
         type: TYPE_BY_NAME[d.name] || '—',
         lastStep: d.occurrences[d.occurrences.length - 1].step,
       };
@@ -50,7 +51,7 @@ export default function Roadmap() {
       key: tier,
       tier,
       label: `EVOLVE TO ${tier}`,
-      note: 'keep · buy any better copy up to this tier',
+      note: KYBER_COLORS.includes(tier) ? 'keep · match the required Kyber color' : 'keep · buy any better copy up to this tier',
       droids: keepers.filter((d) => d.maxTier === tier).sort(byStep),
     })).filter((g) => g.droids.length);
 
@@ -350,7 +351,7 @@ function TimelineChart({ theme, bands, startStep, stepCount }) {
                       background: theme.cardBg, borderRight: `1px solid ${theme.rowBorder}`,
                       padding: '0 8px', display: 'flex', alignItems: 'center', minWidth: 0, height: rowHeight,
                     }}
-                    title={`${d.name} — ${d.type} · ${d.rarity}`}
+                    title={[`${d.name} — ${d.type} · ${d.rarity}`, d.recipe].filter(Boolean).join('\n')}
                   >
                     <span
                       style={{
@@ -383,7 +384,7 @@ function TimelineChart({ theme, bands, startStep, stepCount }) {
                         cx={stepX(o.step)} cy={midY} r={o.tier === d.maxTier ? dotR + 0.9 : dotR}
                         fill={dotFill(o.tier)} stroke={theme.cardBg} strokeWidth={1}
                       >
-                        <title>{`${d.name} — RB ${o.step} · ${o.tier}`}</title>
+                        <title>{[`${d.name} — RB ${o.step} · ${o.tier}`, d.recipe].filter(Boolean).join('\n')}</title>
                       </circle>
                     ))}
                   </svg>

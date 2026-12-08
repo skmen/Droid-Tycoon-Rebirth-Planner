@@ -1,6 +1,11 @@
-import droidData from './droid-data.json';
+import droidData from './droid-data.json' with { type: 'json' };
 
-export const TIER_ORDER = { DEFAULT: 0, GOLD: 1, DIAMOND: 2, RAINBOW: 3, BESKAR: 4, GALACTIC: 5, STELLAR: 6, KYBER: 7 };
+export const KYBER_COLORS = ['KYBER GREEN', 'KYBER BLUE', 'KYBER PURPLE', 'KYBER YELLOW'];
+
+export const TIER_ORDER = {
+  DEFAULT: 0, GOLD: 1, DIAMOND: 2, RAINBOW: 3, BESKAR: 4, GALACTIC: 5, STELLAR: 6, KYBER: 7,
+  ...Object.fromEntries(KYBER_COLORS.map((tier) => [tier, 7])),
+};
 
 export const TIER_STYLE = {
   DEFAULT: { bg: '#eef0f4', fg: '#4b5563' },
@@ -10,6 +15,10 @@ export const TIER_STYLE = {
   BESKAR: { bg: 'linear-gradient(135deg,#e8e9eb,#9aa0a6 45%,#c9ccd1)', fg: '#000000' },
   GALACTIC: { bg: 'linear-gradient(135deg,#1b1035,#4c1d95 40%,#7c3aed 70%,#c4b5fd)', fg: '#ffffff' },
   STELLAR: { bg: 'linear-gradient(125deg,#fff5ca 0%,#c58d28 28%,#fff0a6 52%,#a46e1d 76%,#f7d978 100%)', fg: '#402600' },
+  'KYBER GREEN': { bg: '#a6edac', fg: '#103d23' },
+  'KYBER BLUE': { bg: '#96dafa', fg: '#073556' },
+  'KYBER PURPLE': { bg: '#d6b3f5', fg: '#411966' },
+  'KYBER YELLOW': { bg: '#ffe57b', fg: '#4a3500' },
   KYBER: { bg: 'linear-gradient(125deg,#eceff0 0%,#a7c9b2 34%,#8eafc7 67%,#aa98bd 100%)', fg: '#19283a' },
 };
 
@@ -25,6 +34,10 @@ export const TIER_DOT_COLOR = {
   GALACTIC: '#8b5cf6',
   STELLAR: '#d4a13d',
   KYBER: '#849cb1',
+  'KYBER GREEN': '#39b965',
+  'KYBER BLUE': '#249ee5',
+  'KYBER PURPLE': '#a458db',
+  'KYBER YELLOW': '#efc523',
 };
 
 export const LIGHT = {
@@ -49,12 +62,32 @@ export const CYCLES = droidData.cycles;
 export const RARITY_BY_NAME = droidData.rarityByName;
 export const TYPE_BY_NAME = droidData.typeByName;
 
+export function clampRebirth(value, cycle) {
+  const lastStep = CYCLES[cycle - 1].at(-1).step;
+  return Math.max(0, Math.min(lastStep, Number.parseInt(value, 10) || 0));
+}
+
+export function fusionRecipeText(name) {
+  const ingredients = droidData.fusionRecipes[name];
+  if (!ingredients) return undefined;
+  return `Fusion recipe: ${ingredients.join(' + ')}`;
+}
+
 export const RARITY_COLOR = {
   COMMON: '#000000', RARE: '#00b8d9', EPIC: '#6b21a8', LEGENDARY: '#f97316', MYTHIC: '#e0338e',
 };
 
+export function tierCovers(owned, required) {
+  if (KYBER_COLORS.includes(required)) return owned === required;
+  return TIER_ORDER[owned] >= TIER_ORDER[required];
+}
+
+export function highestRequiredTier(occurrences) {
+  return occurrences.reduce((best, { tier }) => tierCovers(best, tier) ? best : tier, occurrences[0].tier);
+}
+
 export function parseRaw(raw) {
-  const parts = raw.split(/\b(BASE|GOLD|DIAMOND|RAINBOW|BESKAR|GALACTIC|STELLAR|KYBER)\b/).filter((s) => s.trim().length);
+  const parts = raw.split(/\b(BASE|GOLD|DIAMOND|RAINBOW|BESKAR|GALACTIC|STELLAR|KYBER(?: GREEN| BLUE| PURPLE| YELLOW)?)\b/).filter((s) => s.trim().length);
   const out = [];
   for (let i = 0; i < parts.length; i += 2) {
     if (parts[i + 1] !== undefined) {
@@ -82,7 +115,7 @@ export function buildCycleRoadmap(rows, startStep = 1) {
   return Array.from(byName.entries())
     .map(([name, occurrences]) => {
       const sorted = [...occurrences].sort((a, b) => a.step - b.step);
-      const maxTier = sorted.reduce((best, o) => (TIER_ORDER[o.tier] > TIER_ORDER[best] ? o.tier : best), sorted[0].tier);
+      const maxTier = highestRequiredTier(sorted);
       const maxTierStep = sorted.find((o) => o.tier === maxTier).step;
       return { name, occurrences: sorted, firstStep: sorted[0].step, maxTier, maxTierStep };
     })

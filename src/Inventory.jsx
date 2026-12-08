@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CYCLES, DARK, LIGHT, RARITY_BY_NAME, RARITY_COLOR, TIER_STYLE, TYPE_BY_NAME } from './data.js';
+import { CYCLES, DARK, LIGHT, RARITY_BY_NAME, RARITY_COLOR, TIER_STYLE, TYPE_BY_NAME, clampRebirth, fusionRecipeText } from './data.js';
 import { allDroidNames, normalizeInventory, recommendInventory, TIERS } from './inventoryLogic.js';
 import { loadInventoryState, loadPersistedState, saveInventoryState, savePersistedState } from './storage.js';
 import SettingsMenu from './SettingsMenu.jsx';
@@ -82,7 +82,7 @@ export default function Inventory() {
         </div>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, fontFamily: "'JetBrains Mono',monospace", fontSize: 26, fontWeight: 800, marginTop: 6 }}>
           <span>RB</span>
-          <input id="inventory-rebirth" type="number" min="0" max="40" value={rebirthInput} onChange={(event) => { setRebirthInput(event.target.value); setRebirth(Math.max(0, Math.min(40, Number.parseInt(event.target.value, 10) || 0))); }} onBlur={() => setRebirthInput(String(rebirth))} style={{ ...field, width: 76, padding: '2px 10px', fontSize: 26, fontWeight: 800, fontFamily: "'JetBrains Mono',monospace" }} />
+          <input id="inventory-rebirth" type="number" min="0" max={CYCLES[cycle - 1].at(-1).step} value={rebirthInput} onChange={(event) => { setRebirthInput(event.target.value); setRebirth(clampRebirth(event.target.value, cycle)); }} onBlur={() => setRebirthInput(String(rebirth))} style={{ ...field, width: 76, padding: '2px 10px', fontSize: 26, fontWeight: 800, fontFamily: "'JetBrains Mono',monospace" }} />
           {nextRow && <button type="button" title={`Mark rebirth ${nextRow.step} complete`} onClick={() => { setRebirth(nextRow.step); setRebirthInput(String(nextRow.step)); }} style={{ padding: '4px 14px', borderRadius: 999, border: `1px solid ${theme.accent}`, background: theme.accentSoftBg, color: theme.accent, fontSize: 22, fontWeight: 800, fontFamily: "'JetBrains Mono',monospace", cursor: 'pointer' }}>→ {nextRow.step}</button>}
         </div>
         {nextRow && <div style={{ fontSize: 13, color: theme.textSecondary, marginTop: 8 }}>RB {nextRow.step} needs <strong style={{ color: theme.text }}>{nextRow.credits}</strong> credits</div>}
@@ -97,7 +97,7 @@ export default function Inventory() {
         <datalist id="inventory-droid-names">{matches.map((name) => <option key={name} value={name} />)}</datalist>
         <ToggleRow
           label="Type"
-          options={[['ALL', 'All Types'], ['Worker', 'Worker'], ['Astromech', 'Astro'], ['Battle', 'Battle'], ['Protocol', 'Protocol']]}
+          options={[['ALL', 'All Types'], ['Worker', 'Worker'], ['Astromech', 'Astro'], ['Battle', 'Battle'], ['Protocol', 'Protocol'], ['Fusion', 'Fusion']]}
           value={type}
           onChange={setType}
           theme={theme}
@@ -116,7 +116,7 @@ export default function Inventory() {
             const rarity = RARITY_BY_NAME[name] || '—';
             return <div key={name} style={{ display: 'flex', minWidth: 430, alignItems: 'center', borderTop: `1px solid ${theme.rowBorder}`, background: count ? theme.keepBg : 'transparent' }}>
               <button type="button" onClick={() => toggle(name)} aria-label={`${count ? 'Remove one' : 'Add'} ${tier} ${name}${count ? ` (${count} owned)` : ''}`} className="inventory-result-grid" style={{ flex: 1, minWidth: 0, display: 'grid', gridTemplateColumns: 'minmax(100px, 1fr) 90px 90px 100px', gap: 6, alignItems: 'center', padding: '9px 13px', border: 0, background: 'transparent', color: theme.text, textAlign: 'left', fontSize: 12, cursor: 'pointer' }}>
-                <strong style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}{count > 0 && <span style={{ color: theme.keepFg }}> ✓ {count > 1 ? `×${count}` : ''}</span>}</strong><span>{TYPE_BY_NAME[name] || '—'}</span><span style={{ color: rarity === 'COMMON' && dark ? '#fff' : RARITY_COLOR[rarity] || theme.textMuted, fontWeight: 700 }}>{rarity}</span><span style={{ padding: '3px 6px', borderRadius: 6, background: TIER_STYLE[tier].bg, color: TIER_STYLE[tier].fg, fontSize: 10, fontWeight: 700, textShadow: tier === 'RAINBOW' ? outline : 'none' }}>{tier}</span>
+                <strong title={fusionRecipeText(name)} style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}{count > 0 && <span style={{ color: theme.keepFg }}> ✓ {count > 1 ? `×${count}` : ''}</span>}</strong><span>{TYPE_BY_NAME[name] || '—'}</span><span style={{ color: rarity === 'COMMON' && dark ? '#fff' : RARITY_COLOR[rarity] || theme.textMuted, fontWeight: 700 }}>{rarity}</span><span style={{ padding: '3px 6px', borderRadius: 6, background: TIER_STYLE[tier].bg, color: TIER_STYLE[tier].fg, fontSize: 10, fontWeight: 700, textShadow: tier === 'RAINBOW' ? outline : 'none' }}>{tier}</span>
               </button>
               {count > 0 && <button type="button" onClick={() => add(name)} aria-label={`Add another ${tier} ${name}`} title="Add another copy" style={{ marginRight: 8, border: `1px solid ${theme.keepFg}`, borderRadius: 6, background: theme.keepBg, color: theme.keepFg, fontWeight: 800, cursor: 'pointer' }}>+</button>}
             </div>;
@@ -140,7 +140,7 @@ export default function Inventory() {
               return <article key={d.id} className="inventory-row" style={{ display: 'grid', gridTemplateColumns: 'minmax(240px, 1fr) minmax(180px, 1.3fr) auto', gap: 10, alignItems: 'center', padding: '9px 12px', border: `1px solid ${theme.border}`, borderRadius: 12 }}>
                 <div style={{ minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <strong title={d.name} style={{ flex: 1, minWidth: 0, fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{d.name}</strong>
+                    <strong title={fusionRecipeText(d.name) || d.name} style={{ flex: 1, minWidth: 0, fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{d.name}</strong>
                     <select aria-label={`Tier for ${d.name}${d.copyCount > 1 ? ` copy ${d.copyNumber}` : ''}`} value={d.tier} onChange={(event) => updateTier(d.id, event.target.value)} style={{ ...field, minHeight: 30, width: 108, flexShrink: 0, padding: '4px 6px', background: TIER_STYLE[d.tier].bg, color: TIER_STYLE[d.tier].fg, textShadow: d.tier === 'RAINBOW' ? outline : 'none', fontSize: 10, fontWeight: 800 }}>{TIERS.map((t) => <option key={t}>{t}</option>)}</select>
                   </div>
                   {d.copyCount > 1 && <span style={{ display: 'block', fontSize: 10, color: theme.textMuted, marginTop: 3 }}>Copy {d.copyNumber} of {d.copyCount}</span>}
@@ -154,7 +154,7 @@ export default function Inventory() {
             })}
           </div>}
       </section>
-      <p style={{ fontSize: 11, color: theme.textMuted, textAlign: 'center', lineHeight: 1.5 }}>Higher tiers cover lower requirements. One copy of a named droid is enough for the current rebirth data. Verify requirements at the Rebirth Station before selling.</p>
+      <p style={{ fontSize: 11, color: theme.textMuted, textAlign: 'center', lineHeight: 1.5 }}>From RB 41, match the listed Kyber color. For an existing Kyber copy, select its color in the tier menu. Verify requirements at the Rebirth Station before selling.</p>
     </div>
   </div>;
 }

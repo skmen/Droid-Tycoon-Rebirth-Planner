@@ -25,7 +25,9 @@ export function parseCredits(input) {
   const num = parseFloat(match[1]);
   const suffixRaw = match[2];
   if (!suffixRaw) return num;
-  const found = SUFFIXES.find((s) => s.suffix && s.suffix.toLowerCase() === suffixRaw.toLowerCase());
+  const suffix = suffixRaw.toLowerCase();
+  // The rebirth charts use Qt for quintillions; the calculator displays Qi.
+  const found = SUFFIXES.find((s) => s.suffix.toLowerCase() === (suffix === 'qt' ? 'qi' : suffix));
   if (!found) return NaN;
   return num * found.value;
 }

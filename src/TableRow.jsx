@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { fusionRecipeText } from './data.js';
 
 export default function TableRow({ theme, row, gridCols, showRarityCol, expanded, onToggle }) {
   const [hover, setHover] = useState(false);
+  const recipe = fusionRecipeText(row.name);
 
   return (
     <div>
@@ -21,6 +23,7 @@ export default function TableRow({ theme, row, gridCols, showRarityCol, expanded
         }}
       >
         <div
+          title={recipe}
           style={{
             fontWeight: 600,
             color: row.nameColor,
@@ -71,6 +74,7 @@ export default function TableRow({ theme, row, gridCols, showRarityCol, expanded
       {expanded && (
         <div style={{ padding: '8px 13px 12px', fontSize: 11, color: theme.textSecondary, background: theme.tableHeaderBg }}>
           {row.occurrencesText}
+          {recipe && <div>{recipe}</div>}
         </div>
       )}
     </div>

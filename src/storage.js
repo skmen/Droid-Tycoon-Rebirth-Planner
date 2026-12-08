@@ -1,4 +1,4 @@
-import { CYCLES } from './data.js';
+import { CYCLES, clampRebirth } from './data.js';
 
 const STORAGE_KEY = 'droid-tycoon-planner';
 const CALCULATOR_STORAGE_KEY = 'droid-tycoon-calculator';
@@ -9,9 +9,10 @@ export function loadPersistedState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
+    const cycle = Number.isInteger(parsed.cycle) && parsed.cycle >= 1 && parsed.cycle <= CYCLES.length ? parsed.cycle : undefined;
     return {
-      rebirth: Number.isInteger(parsed.rebirth) ? Math.max(0, Math.min(40, parsed.rebirth)) : undefined,
-      cycle: Number.isInteger(parsed.cycle) && parsed.cycle >= 1 && parsed.cycle <= CYCLES.length ? parsed.cycle : undefined,
+      rebirth: Number.isInteger(parsed.rebirth) ? clampRebirth(parsed.rebirth, cycle ?? 1) : undefined,
+      cycle,
       dark: typeof parsed.dark === 'boolean' ? parsed.dark : undefined,
       showAds: typeof parsed.showAds === 'boolean' ? parsed.showAds : undefined,
     };

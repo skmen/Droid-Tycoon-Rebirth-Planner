@@ -17,7 +17,7 @@
         "step": 3,
         "credits": "975K",
         "unlocks": "BATTLE SLOT",
-        "raw": "BASE A-LT BASE BU-4D GOLD R9"
+        "raw": "BASE A-LT BASE B-U4D GOLD R9"
       },
       {
         "step": 4,
@@ -29,7 +29,7 @@
         "step": 5,
         "credits": "5.35M",
         "unlocks": "ASTROMECH SLOT",
-        "raw": "GOLD BU-4D GOLD HOV-R DIAMOND R9"
+        "raw": "GOLD B-U4D GOLD HOV-R DIAMOND R9"
       },
       {
         "step": 6,
@@ -41,7 +41,7 @@
         "step": 7,
         "credits": "14.5M",
         "unlocks": "WORKER SLOT",
-        "raw": "DIAMOND BU-4D DIAMOND B1 SECURITY GOLD BB"
+        "raw": "DIAMOND B-U4D DIAMOND B1 SECURITY GOLD BB"
       },
       {
         "step": 8,
@@ -240,6 +240,66 @@
         "credits": "15Qa",
         "unlocks": "",
         "raw": "KYBER SNOW MOUSE KYBER DRFT-R KYBER CYCLENS"
+      },
+      {
+        "step": 41,
+        "credits": "25Qa",
+        "unlocks": "",
+        "raw": "STELLAR SKM-MR GALACTIC SEN-TRI KYBER GREEN TDA"
+      },
+      {
+        "step": 42,
+        "credits": "42Qa",
+        "unlocks": "",
+        "raw": "STELLAR HV-EE KYBER GREEN LNG-SHOT KYBER GREEN PLNK"
+      },
+      {
+        "step": 43,
+        "credits": "70Qa",
+        "unlocks": "",
+        "raw": "STELLAR ARM-CORE KYBER GREEN GUNRUNNER KYBER BLUE ECG"
+      },
+      {
+        "step": 44,
+        "credits": "115Qa",
+        "unlocks": "",
+        "raw": "KYBER GREEN FUS-3 KYBER BLUE EGL KYBER BLUE LEP"
+      },
+      {
+        "step": 45,
+        "credits": "190Qa",
+        "unlocks": "",
+        "raw": "STELLAR SRV-O KYBER BLUE B2 HEAVY KYBER PURPLE HAUL-R"
+      },
+      {
+        "step": 46,
+        "credits": "310Qa",
+        "unlocks": "",
+        "raw": "KYBER GREEN RO-TOR KYBER BLUE PZ KYBER PURPLE MPH"
+      },
+      {
+        "step": 47,
+        "credits": "500Qa",
+        "unlocks": "",
+        "raw": "KYBER BLUE BI-BIT KYBER PURPLE STRIKE-ORB KYBER PURPLE TRI-TEK"
+      },
+      {
+        "step": 48,
+        "credits": "800Qa",
+        "unlocks": "",
+        "raw": "KYBER BLUE STRD-3 KYBER PURPLE UTIL-TEC KYBER YELLOW SEN-TRI"
+      },
+      {
+        "step": 49,
+        "credits": "1.30Qt",
+        "unlocks": "",
+        "raw": "KYBER PURPLE OPT-AR KYBER PURPLE B2 SUPER KYBER YELLOW TRAK-R"
+      },
+      {
+        "step": 50,
+        "credits": "2.10Qt",
+        "unlocks": "",
+        "raw": "KYBER PURPLE N-UL KYBER YELLOW J09-4MN KYBER YELLOW RIC-1200"
       }
     ],
     [
@@ -482,6 +542,66 @@
         "credits": "15Qa",
         "unlocks": "",
         "raw": "KYBER RIC KYBER LOADLIFTER KYBER LEP"
+      },
+      {
+        "step": 41,
+        "credits": "25Qa",
+        "unlocks": "",
+        "raw": "GALACTIC X-ONK STELLAR LNG-SHOT KYBER GREEN LOM"
+      },
+      {
+        "step": 42,
+        "credits": "42Qa",
+        "unlocks": "",
+        "raw": "STELLAR QIK-BIT KYBER GREEN EGL KYBER GREEN J09-4MN"
+      },
+      {
+        "step": 43,
+        "credits": "70Qa",
+        "unlocks": "",
+        "raw": "STELLAR OPT-AR KYBER GREEN BB KYBER BLUE LNG-SHOT"
+      },
+      {
+        "step": 44,
+        "credits": "115Qa",
+        "unlocks": "",
+        "raw": "KYBER GREEN BI-BIT KYBER BLUE SEN-TRI KYBER BLUE KT"
+      },
+      {
+        "step": 45,
+        "credits": "190Qa",
+        "unlocks": "",
+        "raw": "STELLAR LOW-MO KYBER BLUE PLNK KYBER PURPLE CYCLENS"
+      },
+      {
+        "step": 46,
+        "credits": "310Qa",
+        "unlocks": "",
+        "raw": "KYBER GREEN KL-NK KYBER BLUE HAUL-R KYBER PURPLE ECG"
+      },
+      {
+        "step": 47,
+        "credits": "500Qa",
+        "unlocks": "",
+        "raw": "KYBER BLUE N-UL KYBER PURPLE MO-TRAK KYBER PURPLE RIC-1200"
+      },
+      {
+        "step": 48,
+        "credits": "800Qa",
+        "unlocks": "",
+        "raw": "KYBER BLUE AX-L KYBER PURPLE GROUNDMECH KYBER YELLOW IG"
+      },
+      {
+        "step": 49,
+        "credits": "1.30Qt",
+        "unlocks": "",
+        "raw": "KYBER PURPLE STRD-3 KYBER PURPLE OPTI-POD KYBER YELLOW B1 HEAVY"
+      },
+      {
+        "step": 50,
+        "credits": "2.10Qt",
+        "unlocks": "",
+        "raw": "KYBER PURPLE RO-TOR KYBER YELLOW UTIL-TEC KYBER YELLOW MPH"
       }
     ],
     [
@@ -699,7 +819,7 @@
         "step": 36,
         "credits": "1.19Qa",
         "unlocks": "",
-        "raw": "KYBER ARG KYBER SENATE HOVERCAM KYBER BU-4D"
+        "raw": "KYBER ARG KYBER SENATE HOVERCAM KYBER B-U4D"
       },
       {
         "step": 37,
@@ -724,6 +844,66 @@
         "credits": "15Qa",
         "unlocks": "",
         "raw": "KYBER MO-TRAK KYBER TRI-TEK KYBER IG"
+      },
+      {
+        "step": 41,
+        "credits": "25Qa",
+        "unlocks": "",
+        "raw": "GALACTIC AXI-POD STELLAR SEN-TRI KYBER GREEN TDA"
+      },
+      {
+        "step": 42,
+        "credits": "42Qa",
+        "unlocks": "",
+        "raw": "STELLAR STRD-3 KYBER GREEN R6 KYBER GREEN LO"
+      },
+      {
+        "step": 43,
+        "credits": "70Qa",
+        "unlocks": "",
+        "raw": "STELLAR SCRP-R KYBER GREEN B1 HEAVY KYBER BLUE J09-4MN"
+      },
+      {
+        "step": 44,
+        "credits": "115Qa",
+        "unlocks": "",
+        "raw": "KYBER GREEN SRV-O KYBER BLUE MPH KYBER BLUE OPTI-POD"
+      },
+      {
+        "step": 45,
+        "credits": "190Qa",
+        "unlocks": "",
+        "raw": "STELLAR FUS-3 KYBER BLUE EGL KYBER PURPLE GUNRUNNER"
+      },
+      {
+        "step": 46,
+        "credits": "310Qa",
+        "unlocks": "",
+        "raw": "KYBER GREEN ORB-XL KYBER BLUE KT KYBER PURPLE R2"
+      },
+      {
+        "step": 47,
+        "credits": "500Qa",
+        "unlocks": "",
+        "raw": "KYBER BLUE RIV-3T KYBER PURPLE SNOW MOUSE KYBER PURPLE CYCLENS"
+      },
+      {
+        "step": 48,
+        "credits": "800Qa",
+        "unlocks": "",
+        "raw": "KYBER BLUE MO-TRO KYBER PURPLE PLNK KYBER YELLOW PZ"
+      },
+      {
+        "step": 49,
+        "credits": "1.30Qt",
+        "unlocks": "",
+        "raw": "KYBER PURPLE LOW-MO KYBER PURPLE ORB-WALKER KYBER YELLOW ECG"
+      },
+      {
+        "step": 50,
+        "credits": "2.10Qt",
+        "unlocks": "",
+        "raw": "KYBER PURPLE HV-EE KYBER YELLOW BB KYBER YELLOW KX"
       }
     ],
     [
@@ -966,6 +1146,66 @@
         "credits": "15Qa",
         "unlocks": "",
         "raw": "KYBER DRFT-R KYBER CYCLENS KYBER KX"
+      },
+      {
+        "step": 41,
+        "credits": "25Qa",
+        "unlocks": "",
+        "raw": "GALACTIC LUG-G STELLAR PZ KYBER GREEN LNG-SHOT"
+      },
+      {
+        "step": 42,
+        "credits": "42Qa",
+        "unlocks": "",
+        "raw": "STELLAR ORB-XL KYBER GREEN ORB-WALKER KYBER GREEN UTIL-TEC"
+      },
+      {
+        "step": 43,
+        "credits": "70Qa",
+        "unlocks": "",
+        "raw": "STELLAR TOR-Q KYBER GREEN RIC KYBER BLUE PLNK"
+      },
+      {
+        "step": 44,
+        "credits": "115Qa",
+        "unlocks": "",
+        "raw": "KYBER GREEN SCRP-R KYBER BLUE LO KYBER BLUE ECG"
+      },
+      {
+        "step": 45,
+        "credits": "190Qa",
+        "unlocks": "",
+        "raw": "STELLAR AXI-POD KYBER BLUE BB KYBER PURPLE J09-4MN"
+      },
+      {
+        "step": 46,
+        "credits": "310Qa",
+        "unlocks": "",
+        "raw": "KYBER GREEN MO-TRO KYBER BLUE R6 KYBER PURPLE AMP WALKER"
+      },
+      {
+        "step": 47,
+        "credits": "500Qa",
+        "unlocks": "",
+        "raw": "KYBER BLUE X-ONK KYBER PURPLE EGL KYBER PURPLE MPH"
+      },
+      {
+        "step": 48,
+        "credits": "800Qa",
+        "unlocks": "",
+        "raw": "KYBER BLUE BI-BIT KYBER PURPLE R2 KYBER YELLOW KT"
+      },
+      {
+        "step": 49,
+        "credits": "1.30Qt",
+        "unlocks": "",
+        "raw": "KYBER PURPLE SRV-O KYBER PURPLE TDA KYBER YELLOW HAUL-R"
+      },
+      {
+        "step": 50,
+        "credits": "2.10Qt",
+        "unlocks": "",
+        "raw": "KYBER PURPLE SKM-MR KYBER YELLOW STRIKE-ORB KYBER YELLOW LOADLIFTER"
       }
     ],
     [
@@ -1208,6 +1448,66 @@
         "credits": "15Qa",
         "unlocks": "",
         "raw": "KYBER LOADLIFTER KYBER LEP KYBER RIC-1200"
+      },
+      {
+        "step": 41,
+        "credits": "25Qa",
+        "unlocks": "",
+        "raw": "GALACTIC RO-TOR STELLAR OPTI-POD KYBER GREEN ECG"
+      },
+      {
+        "step": 42,
+        "credits": "42Qa",
+        "unlocks": "",
+        "raw": "STELLAR N-UL KYBER GREEN KT KYBER GREEN MPH"
+      },
+      {
+        "step": 43,
+        "credits": "70Qa",
+        "unlocks": "",
+        "raw": "STELLAR LOW-MO KYBER GREEN ORB-WALKER KYBER BLUE KX"
+      },
+      {
+        "step": 44,
+        "credits": "115Qa",
+        "unlocks": "",
+        "raw": "KYBER GREEN LUG-G KYBER BLUE B1 HEAVY KYBER BLUE PZ"
+      },
+      {
+        "step": 45,
+        "credits": "190Qa",
+        "unlocks": "",
+        "raw": "STELLAR SCRP-R KYBER BLUE SEN-TRI KYBER PURPLE GUNRUNNER"
+      },
+      {
+        "step": 46,
+        "credits": "310Qa",
+        "unlocks": "",
+        "raw": "KYBER GREEN QIK-BIT KYBER BLUE LOM KYBER PURPLE OPTI-POD"
+      },
+      {
+        "step": 47,
+        "credits": "500Qa",
+        "unlocks": "",
+        "raw": "KYBER BLUE ARM-CORE KYBER PURPLE J09-4MN KYBER PURPLE DRFT-R"
+      },
+      {
+        "step": 48,
+        "credits": "800Qa",
+        "unlocks": "",
+        "raw": "KYBER BLUE AXI-POD KYBER PURPLE MONO-WLKR KYBER YELLOW AMP WALKER"
+      },
+      {
+        "step": 49,
+        "credits": "1.30Qt",
+        "unlocks": "",
+        "raw": "KYBER PURPLE ORB-XL KYBER PURPLE LNG-SHOT KYBER YELLOW PLNK"
+      },
+      {
+        "step": 50,
+        "credits": "2.10Qt",
+        "unlocks": "",
+        "raw": "KYBER PURPLE TOR-Q KYBER YELLOW EGL KYBER YELLOW SNOW MOUSE"
       }
     ],
     [
@@ -1450,6 +1750,66 @@
         "credits": "15Qa",
         "unlocks": "",
         "raw": "KYBER PLNK KYBER ECG KYBER DRFT-R"
+      },
+      {
+        "step": 41,
+        "credits": "25Qa",
+        "unlocks": "",
+        "raw": "GALACTIC MO-TRO STELLAR BB KYBER GREEN B1 HEAVY"
+      },
+      {
+        "step": 42,
+        "credits": "42Qa",
+        "unlocks": "",
+        "raw": "STELLAR AX-L KYBER GREEN HAUL-R KYBER GREEN TDA"
+      },
+      {
+        "step": 43,
+        "credits": "70Qa",
+        "unlocks": "",
+        "raw": "STELLAR RIV-3T KYBER GREEN SEN-TRI KYBER BLUE OPTI-POD"
+      },
+      {
+        "step": 44,
+        "credits": "115Qa",
+        "unlocks": "",
+        "raw": "KYBER GREEN OPT-AR KYBER BLUE UTIL-TEC KYBER BLUE RIC-1200"
+      },
+      {
+        "step": 45,
+        "credits": "190Qa",
+        "unlocks": "",
+        "raw": "STELLAR SKM-MR KYBER BLUE R6 KYBER PURPLE KX"
+      },
+      {
+        "step": 46,
+        "credits": "310Qa",
+        "unlocks": "",
+        "raw": "KYBER GREEN TOR-Q KYBER BLUE RIC KYBER PURPLE ORB-WALKER"
+      },
+      {
+        "step": 47,
+        "credits": "500Qa",
+        "unlocks": "",
+        "raw": "KYBER BLUE HV-EE KYBER PURPLE LNG-SHOT KYBER PURPLE LOADLIFTER"
+      },
+      {
+        "step": 48,
+        "credits": "800Qa",
+        "unlocks": "",
+        "raw": "KYBER BLUE ARM-CORE KYBER PURPLE LEP KYBER YELLOW LO"
+      },
+      {
+        "step": 49,
+        "credits": "1.30Qt",
+        "unlocks": "",
+        "raw": "KYBER PURPLE QIK-BIT KYBER PURPLE GUNRUNNER KYBER YELLOW B2 HEAVY"
+      },
+      {
+        "step": 50,
+        "credits": "2.10Qt",
+        "unlocks": "",
+        "raw": "KYBER PURPLE FUS-3 KYBER YELLOW LOM KYBER YELLOW OPTI-STRK"
       }
     ]
   ],
@@ -1468,7 +1828,7 @@
     "BDX EXPLORER": "RARE",
     "ARG": "RARE",
     "SENATE HOVERCAM": "RARE",
-    "BU-4D": "RARE",
+    "B-U4D": "RARE",
     "BAL-CORE": "RARE",
     "ROLL-R": "RARE",
     "2BB": "RARE",
@@ -1498,7 +1858,7 @@
     "STRIKE-ORB": "EPIC",
     "HAUL-R": "EPIC",
     "LNG-SHOT": "EPIC",
-    "PROTO-ROLLER": "EPIC",
+    "PROTO-ROLLER": "LEGENDARY",
     "GUNRUNNER": "EPIC",
     "EGL": "EPIC",
     "KT": "EPIC",
@@ -1527,7 +1887,29 @@
     "IG": "MYTHIC",
     "KX": "MYTHIC",
     "ECG": "MYTHIC",
-    "TDA": "MYTHIC"
+    "TDA": "MYTHIC",
+    "SKM-MR": "MYTHIC",
+    "HV-EE": "LEGENDARY",
+    "ARM-CORE": "EPIC",
+    "FUS-3": "LEGENDARY",
+    "SRV-O": "MYTHIC",
+    "RO-TOR": "LEGENDARY",
+    "BI-BIT": "EPIC",
+    "STRD-3": "EPIC",
+    "OPT-AR": "EPIC",
+    "N-UL": "EPIC",
+    "X-ONK": "MYTHIC",
+    "QIK-BIT": "LEGENDARY",
+    "LOW-MO": "MYTHIC",
+    "KL-NK": "MYTHIC",
+    "AX-L": "MYTHIC",
+    "AXI-POD": "MYTHIC",
+    "SCRP-R": "EPIC",
+    "ORB-XL": "LEGENDARY",
+    "RIV-3T": "MYTHIC",
+    "MO-TRO": "MYTHIC",
+    "LUG-G": "MYTHIC",
+    "TOR-Q": "LEGENDARY"
   },
   "typeByName": {
     "MOUSE": "Worker",
@@ -1536,7 +1918,7 @@
     "BDX EXPLORER": "Worker",
     "ARG": "Worker",
     "SENATE HOVERCAM": "Worker",
-    "BU-4D": "Worker",
+    "B-U4D": "Worker",
     "BAL-CORE": "Worker",
     "ROLL-R": "Worker",
     "GROUNDMECH": "Worker",
@@ -1602,6 +1984,52 @@
     "SA-5": "Protocol",
     "LOM": "Protocol",
     "PZ": "Protocol",
-    "TDA": "Protocol"
+    "TDA": "Protocol",
+    "SKM-MR": "Fusion",
+    "HV-EE": "Fusion",
+    "ARM-CORE": "Fusion",
+    "FUS-3": "Fusion",
+    "SRV-O": "Fusion",
+    "RO-TOR": "Fusion",
+    "BI-BIT": "Fusion",
+    "STRD-3": "Fusion",
+    "OPT-AR": "Fusion",
+    "N-UL": "Fusion",
+    "X-ONK": "Fusion",
+    "QIK-BIT": "Fusion",
+    "LOW-MO": "Fusion",
+    "KL-NK": "Fusion",
+    "AX-L": "Fusion",
+    "AXI-POD": "Fusion",
+    "SCRP-R": "Fusion",
+    "ORB-XL": "Fusion",
+    "RIV-3T": "Fusion",
+    "MO-TRO": "Fusion",
+    "LUG-G": "Fusion",
+    "TOR-Q": "Fusion"
+  },
+  "fusionRecipes": {
+    "SKM-MR": ["SNOW MOUSE", "A-LT", "A-LT"],
+    "HV-EE": ["J09-4MN", "BB9", "BB9"],
+    "ARM-CORE": ["B2 HEAVY", "ARG", "ARG"],
+    "FUS-3": ["R7", "B-U4D", "B-U4D"],
+    "SRV-O": ["RIC-1200", "B1 HEAVY", "B1 HEAVY"],
+    "RO-TOR": ["BB9", "B1 BATTLE", "PIT"],
+    "BI-BIT": ["EGL", "R9", "R9"],
+    "STRD-3": ["MPH", "SENATE HOVERCAM", "SENATE HOVERCAM"],
+    "OPT-AR": ["B2 SUPER", "R2", "R2"],
+    "N-UL": ["BB", "GUNRUNNER", "B1 HEAVY"],
+    "X-ONK": ["KX", "KX", "GONK"],
+    "QIK-BIT": ["BB9", "GROUNDMECH", "GROUNDMECH"],
+    "LOW-MO": ["LOADLIFTER", "A-LT", "A-LT"],
+    "KL-NK": ["RIC", "PZ", "PZ"],
+    "AX-L": ["IG", "IG", "MPH"],
+    "AXI-POD": ["RIC", "R7", "BDX EXPLORER"],
+    "SCRP-R": ["GROUNDMECH", "R6", "GONK"],
+    "ORB-XL": ["B2-RP", "GUNRUNNER", "CB"],
+    "RIV-3T": ["KX", "RIC", "IG"],
+    "MO-TRO": ["ECG", "A-LT", "A-LT"],
+    "LUG-G": ["LOADLIFTER", "R5", "ID10"],
+    "TOR-Q": ["B2-RP", "KT", "KT"]
   }
 }

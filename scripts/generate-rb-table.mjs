@@ -1,35 +1,14 @@
 // Generates public/rb-requirements.html from src/droid-data.json at build time,
 // so the published table can never drift out of sync with the app's real data.
-import { readFileSync, writeFileSync } from 'fs';
+import { writeFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import path from 'path';
+import { CYCLES, TIER_STYLE, fusionRecipeText, parseRaw } from '../src/data.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
 
-const droidData = JSON.parse(readFileSync(path.join(root, 'src/droid-data.json'), 'utf8'));
-
-const TIER_STYLE = {
-  DEFAULT: { bg: '#eef0f4', fg: '#4b5563' },
-  GOLD: { bg: '#fef3c7', fg: '#92620a' },
-  DIAMOND: { bg: '#bfe3fb', fg: '#0c3f66' },
-  RAINBOW: { bg: 'linear-gradient(90deg,#ff5757,#ffb347,#ffe066,#5ce65c,#5cb8ff,#a76cf7)', fg: '#ffffff' },
-  BESKAR: { bg: 'linear-gradient(135deg,#e8e9eb,#9aa0a6 45%,#c9ccd1)', fg: '#000000' },
-  GALACTIC: { bg: 'linear-gradient(135deg,#1b1035,#4c1d95 40%,#7c3aed 70%,#c4b5fd)', fg: '#ffffff' },
-};
 const OUTLINE = '-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000';
-
-function parseRaw(raw) {
-  const parts = raw.split(/\b(BASE|GOLD|DIAMOND|RAINBOW|BESKAR|GALACTIC)\b/).filter((s) => s.trim().length);
-  const out = [];
-  for (let i = 0; i < parts.length; i += 2) {
-    if (parts[i + 1] !== undefined) {
-      const t = parts[i].trim();
-      out.push({ tier: t === 'BASE' ? 'DEFAULT' : t, name: parts[i + 1].trim() });
-    }
-  }
-  return out;
-}
 
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -38,7 +17,9 @@ function escapeHtml(s) {
 function droidPill({ tier, name }) {
   const style = TIER_STYLE[tier] || TIER_STYLE.DEFAULT;
   const outline = tier === 'RAINBOW' ? `text-shadow:${OUTLINE};` : '';
-  return `<span class="pill" style="background:${style.bg};color:${style.fg};${outline}"><span class="pill-tier">${escapeHtml(tier)}</span> ${escapeHtml(name)}</span>`;
+  const recipe = fusionRecipeText(name);
+  const title = recipe ? ` title="${escapeHtml(recipe)}"` : '';
+  return `<span class="pill"${title} style="background:${style.bg};color:${style.fg};${outline}"><span class="pill-tier">${escapeHtml(tier)}</span> ${escapeHtml(name)}</span>`;
 }
 
 function cycleTable(rows, cycleNum) {
@@ -61,7 +42,7 @@ function cycleTable(rows, cycleNum) {
   </div>`;
 }
 
-const tables = droidData.cycles.map((rows, i) => cycleTable(rows, i + 1)).join('\n\n');
+const tables = CYCLES.map((rows, i) => cycleTable(rows, i + 1)).join('\n\n');
 
 const html = `<!doctype html>
 <html lang="en">

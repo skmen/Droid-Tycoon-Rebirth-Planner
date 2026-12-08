@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CYCLES, DARK, LIGHT, RARITY_BY_NAME, RARITY_COLOR, TIER_ORDER, TIER_STYLE, TYPE_BY_NAME, parseRaw } from './data.js';
+import { CYCLES, DARK, KYBER_COLORS, LIGHT, RARITY_BY_NAME, RARITY_COLOR, TIER_ORDER, TIER_STYLE, TYPE_BY_NAME, clampRebirth, fusionRecipeText, parseRaw, tierCovers } from './data.js';
 import TableRow from './TableRow.jsx';
 import AdUnit from './AdUnit.jsx';
 import SettingsMenu from './SettingsMenu.jsx';
@@ -13,12 +13,6 @@ const AD_SLOT_TOP = '2218723355';
 
 const RARITY_ORDER = { COMMON: 0, RARE: 1, EPIC: 2, LEGENDARY: 3, MYTHIC: 4, '—': -1 };
 const OUTLINE = '-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000';
-
-function clampRebirth(v) {
-  let n = parseInt(v, 10);
-  if (isNaN(n)) n = 0;
-  return Math.max(0, Math.min(40, n));
-}
 
 const REBIRTH_FLASH_MS = 900;
 // Data swap fires partway through the 45%-60% fully-opaque hold below, so it's
@@ -109,18 +103,21 @@ export default function App() {
         const laterOccurrences = rows
           .filter((r) => r.step > nextRow.step)
           .flatMap((r) => parseRaw(r.raw).filter((x) => x.name === it.name).map((x) => ({ ...x, step: r.step })));
-        const sameTierLater = laterOccurrences.find((x) => x.tier === it.tier);
-        const higherTierLater = laterOccurrences.find((x) => x.tier !== it.tier);
+        const sameTierLater = laterOccurrences.find((x) => tierCovers(it.tier, x.tier));
         if (sameTierLater) {
           return { ...decorated, badge: '⚠ KEEP', badgeBg: theme.sellBg, badgeFg: theme.sellFg, note: `Needed again at RB ${sameTierLater.step}.` };
         }
-        if (higherTierLater) {
+        const nextUse = laterOccurrences[0];
+        if (nextUse) {
+          const colorNeeded = TIER_ORDER[it.tier] === TIER_ORDER[nextUse.tier];
           return {
             ...decorated,
-            badge: '↑ SELL, OR UPGRADE',
+            badge: colorNeeded ? 'COLOR NEEDED' : '↑ SELL, OR UPGRADE',
             badgeBg: theme.unlockBg,
             badgeFg: theme.unlockFg,
-            note: `You can sell this ${it.tier} now, but you'll need a ${higherTierLater.tier} version by RB ${higherTierLater.step}.`,
+            note: colorNeeded
+              ? `Match the ${nextUse.tier} requirement at RB ${nextUse.step}.`
+              : `You can sell this ${it.tier} now, but you'll need a ${nextUse.tier} version by RB ${nextUse.step}.`,
           };
         }
         return { ...decorated, badge: '✓ SELL', badgeBg: theme.keepBg, badgeFg: theme.keepFg, note: '' };
@@ -140,7 +137,7 @@ export default function App() {
   if (q) upcomingTable = upcomingTable.filter((r) => r.name.toLowerCase().includes(q));
   if (filterType !== 'ALL') upcomingTable = upcomingTable.filter((r) => r.type === filterType);
   if (filterRarity !== 'ALL') upcomingTable = upcomingTable.filter((r) => r.rarity === filterRarity);
-  if (filterTier !== 'ALL') upcomingTable = upcomingTable.filter((r) => r.tier === filterTier);
+  if (filterTier !== 'ALL') upcomingTable = upcomingTable.filter((r) => r.tier === filterTier || (filterTier === 'KYBER' && KYBER_COLORS.includes(r.tier)));
 
   if (sortKey) {
     upcomingTable = [...upcomingTable].sort((a, b) => {
@@ -358,11 +355,11 @@ export default function App() {
                     <input
                       type="number"
                       min="0"
-                      max="40"
+                      max={rows.at(-1).step}
                       value={rebirthInput}
                       onChange={(e) => {
                         setRebirthInput(e.target.value);
-                        setRebirth(clampRebirth(e.target.value));
+                        setRebirth(clampRebirth(e.target.value, cycle));
                       }}
                       onBlur={() => setRebirthInput(String(rebirth))}
                       style={{
@@ -445,6 +442,7 @@ export default function App() {
                         <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '8px 0', borderBottom: `1px solid ${theme.rowBorder}` }}>
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
                             <div
+                              title={fusionRecipeText(d.name)}
                               style={{
                                 display: 'flex',
                                 alignItems: 'center',
@@ -485,6 +483,7 @@ export default function App() {
                         {nextDroids.map((d, i) => (
                           <div
                             key={i}
+                            title={fusionRecipeText(d.name)}
                             style={{
                               display: 'flex',
                               alignItems: 'center',
@@ -510,7 +509,7 @@ export default function App() {
                         {nextDroids.map((v, i) => (
                           <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '6px 0', borderBottom: `1px solid ${theme.rowBorder}` }}>
                             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, fontSize: 12 }}>
-                              <span style={{ fontWeight: 600, color: theme.text }}>
+                              <span title={fusionRecipeText(v.name)} style={{ fontWeight: 600, color: theme.text }}>
                                 {v.tier} {v.name}
                               </span>
                               <span
@@ -577,6 +576,8 @@ export default function App() {
                   <option value="Worker">Worker</option>
                   <option value="Astromech">Astromech</option>
                   <option value="Battle">Battle</option>
+                  <option value="Protocol">Protocol</option>
+                  <option value="Fusion">Fusion</option>
                 </select>
                 {showRarityCol && (
                   <select value={filterRarity} onChange={(e) => setFilterRarity(e.target.value)} style={selectStyle(theme)}>
@@ -597,7 +598,8 @@ export default function App() {
                   <option value="BESKAR">Beskar</option>
                   <option value="GALACTIC">Galactic</option>
                   <option value="STELLAR">Stellar</option>
-                  <option value="KYBER">Kyber</option>
+                  <option value="KYBER">Kyber (all colors)</option>
+                  {KYBER_COLORS.map((tier) => <option key={tier}>{tier}</option>)}
                 </select>
               </div>
 
@@ -668,7 +670,7 @@ export default function App() {
               <div>
                 Required droids must be <strong style={{ color: theme.text }}>active</strong> in your base — the rest area counts, the Droidex doesn't.
               </div>
-              <div>Higher tiers cover lower ones for the same droid.</div>
+              <div>Higher tiers cover lower ones for the same droid. From RB 41, Kyber requirements also need the listed color.</div>
             </div>
         </div>
 
