@@ -67,11 +67,7 @@ export function clampRebirth(value, cycle) {
   return Math.max(0, Math.min(lastStep, Number.parseInt(value, 10) || 0));
 }
 
-export function fusionRecipeText(name) {
-  const ingredients = droidData.fusionRecipes[name];
-  if (!ingredients) return undefined;
-  return `Fusion recipe: ${ingredients.join(' + ')}`;
-}
+export const FUSION_RECIPES = droidData.fusionRecipes;
 
 export const RARITY_COLOR = {
   COMMON: '#000000', RARE: '#00b8d9', EPIC: '#6b21a8', LEGENDARY: '#f97316', MYTHIC: '#e0338e',

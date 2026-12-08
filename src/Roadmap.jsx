@@ -1,5 +1,6 @@
+import FusionDroid from './FusionDroid.jsx';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { CYCLES, DARK, KYBER_COLORS, LIGHT, RARITY_BY_NAME, RARITY_COLOR, TIER_DOT_COLOR, TIER_ORDER, TIER_STYLE, TYPE_BY_NAME, buildCycleRoadmap, fusionRecipeText } from './data.js';
+import { CYCLES, DARK, KYBER_COLORS, LIGHT, RARITY_BY_NAME, RARITY_COLOR, TIER_DOT_COLOR, TIER_ORDER, TIER_STYLE, TYPE_BY_NAME, buildCycleRoadmap, FUSION_RECIPES } from './data.js';
 import { loadPersistedState, savePersistedState } from './storage.js';
 import SettingsMenu from './SettingsMenu.jsx';
 
@@ -30,7 +31,6 @@ export default function Roadmap() {
         ...d,
         rarity: rarity || '—',
         rarityColor: rarity === 'COMMON' && dark ? '#ffffff' : rawRarityColor,
-        recipe: fusionRecipeText(d.name),
         type: TYPE_BY_NAME[d.name] || '—',
         lastStep: d.occurrences[d.occurrences.length - 1].step,
       };
@@ -71,7 +71,7 @@ export default function Roadmap() {
   const oneOffCount = roadmap.length - keeperCount;
 
   return (
-    <div style={{ minHeight: '100vh', padding: '28px 20px 50px', background: theme.pageBg, color: theme.text, transition: 'background 0.15s' }}>
+    <div data-theme={dark ? 'dark' : 'light'} style={{ minHeight: '100vh', padding: '28px 20px 50px', background: theme.pageBg, color: theme.text, transition: 'background 0.15s' }}>
       <div style={{ maxWidth: 1040, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 18 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
           <a href="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: 'inherit' }}>
@@ -351,16 +351,14 @@ function TimelineChart({ theme, bands, startStep, stepCount }) {
                       background: theme.cardBg, borderRight: `1px solid ${theme.rowBorder}`,
                       padding: '0 8px', display: 'flex', alignItems: 'center', minWidth: 0, height: rowHeight,
                     }}
-                    title={[`${d.name} — ${d.type} · ${d.rarity}`, d.recipe].filter(Boolean).join('\n')}
+                    title={`${d.name} — ${d.type} · ${d.rarity}`}
                   >
-                    <span
+                    <FusionDroid name={d.name}
                       style={{
                         fontWeight: 700, fontSize: narrow ? 10 : 11, color: d.rarityColor,
                         overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                       }}
-                    >
-                      {d.name}
-                    </span>
+                    />
                   </div>
                   <svg width={chartWidth} height={rowHeight}>
                     {gridSteps.map((s) => (
@@ -381,10 +379,14 @@ function TimelineChart({ theme, bands, startStep, stepCount }) {
                     {d.occurrences.map((o, i) => (
                       <circle
                         key={i}
+                        onClick={FUSION_RECIPES[d.name] ? (event) => {
+                          event.currentTarget.closest('svg').parentElement.querySelector('[data-fusion-droid]').click();
+                        } : undefined}
+                        style={{ cursor: FUSION_RECIPES[d.name] ? 'pointer' : undefined }}
                         cx={stepX(o.step)} cy={midY} r={o.tier === d.maxTier ? dotR + 0.9 : dotR}
                         fill={dotFill(o.tier)} stroke={theme.cardBg} strokeWidth={1}
                       >
-                        <title>{[`${d.name} — RB ${o.step} · ${o.tier}`, d.recipe].filter(Boolean).join('\n')}</title>
+                        <title>{`${d.name} — RB ${o.step} · ${o.tier}`}</title>
                       </circle>
                     ))}
                   </svg>

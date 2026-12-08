@@ -1,5 +1,6 @@
+import FusionDroid from './FusionDroid.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CYCLES, DARK, KYBER_COLORS, LIGHT, RARITY_BY_NAME, RARITY_COLOR, TIER_ORDER, TIER_STYLE, TYPE_BY_NAME, clampRebirth, fusionRecipeText, parseRaw, tierCovers } from './data.js';
+import { CYCLES, DARK, KYBER_COLORS, LIGHT, RARITY_BY_NAME, RARITY_COLOR, TIER_ORDER, TIER_STYLE, TYPE_BY_NAME, clampRebirth, parseRaw, tierCovers } from './data.js';
 import TableRow from './TableRow.jsx';
 import AdUnit from './AdUnit.jsx';
 import SettingsMenu from './SettingsMenu.jsx';
@@ -228,6 +229,7 @@ export default function App() {
 
   return (
     <div
+      data-theme={dark ? 'dark' : 'light'}
       style={{
         minHeight: '100vh',
         padding: '28px 20px 50px',
@@ -441,8 +443,8 @@ export default function App() {
                       {nextDroids.map((d, i) => (
                         <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '8px 0', borderBottom: `1px solid ${theme.rowBorder}` }}>
                           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-                            <div
-                              title={fusionRecipeText(d.name)}
+                            <FusionDroid
+                              name={d.name}
                               style={{
                                 display: 'flex',
                                 alignItems: 'center',
@@ -458,7 +460,7 @@ export default function App() {
                             >
                               <span style={{ fontSize: 9, letterSpacing: '0.06em', opacity: 0.9 }}>{d.tier}</span>
                               <span>{d.name}</span>
-                            </div>
+                            </FusionDroid>
                             <span
                               style={{
                                 fontWeight: 800,
@@ -481,9 +483,9 @@ export default function App() {
                     <>
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7, marginBottom: 16 }}>
                         {nextDroids.map((d, i) => (
-                          <div
+                          <FusionDroid
                             key={i}
-                            title={fusionRecipeText(d.name)}
+                            name={d.name}
                             style={{
                               display: 'flex',
                               alignItems: 'center',
@@ -499,7 +501,7 @@ export default function App() {
                           >
                             <span style={{ fontSize: 9, letterSpacing: '0.06em', opacity: 0.9 }}>{d.tier}</span>
                             <span>{d.name}</span>
-                          </div>
+                          </FusionDroid>
                         ))}
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 6, borderTop: `1px solid ${theme.rowBorder}`, paddingTop: 12 }}>
@@ -509,9 +511,9 @@ export default function App() {
                         {nextDroids.map((v, i) => (
                           <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '6px 0', borderBottom: `1px solid ${theme.rowBorder}` }}>
                             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, fontSize: 12 }}>
-                              <span title={fusionRecipeText(v.name)} style={{ fontWeight: 600, color: theme.text }}>
+                              <FusionDroid name={v.name} style={{ fontWeight: 600, color: theme.text }}>
                                 {v.tier} {v.name}
-                              </span>
+                              </FusionDroid>
                               <span
                                 style={{
                                   fontWeight: 800,

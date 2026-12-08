@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CYCLES, RARITY_BY_NAME, buildCycleRoadmap, fusionRecipeText, parseRaw } from '../src/data.js';
+import { CYCLES, RARITY_BY_NAME, buildCycleRoadmap, FUSION_RECIPES, parseRaw } from '../src/data.js';
 import { normalizeInventory, recommendInventory } from '../src/inventoryLogic.js';
 
 test('Kyber colors match the three chart slots in every cycle from RB 41', () => {
@@ -23,7 +23,7 @@ test('inventory migration preserves a B-U4D copy with an unspecified Kyber color
   const current = [{ ...saved[0], name: 'B-U4D' }];
   assert.deepEqual(normalizeInventory(saved, ['B-U4D']), current);
   assert.deepEqual(normalizeInventory(current, ['B-U4D']), current);
-  assert.match(fusionRecipeText('FUS-3'), /B-U4D \+ B-U4D$/);
+  assert.deepEqual(FUSION_RECIPES['FUS-3'], ['R7', 'B-U4D', 'B-U4D']);
   assert.equal(RARITY_BY_NAME['PROTO-ROLLER'], 'LEGENDARY');
   assert.equal(RARITY_BY_NAME['STRIKE-ORB'], 'EPIC');
 });

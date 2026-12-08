@@ -1,14 +1,15 @@
+import FusionDroid from './FusionDroid.jsx';
 import { useState } from 'react';
-import { fusionRecipeText } from './data.js';
 
 export default function TableRow({ theme, row, gridCols, showRarityCol, expanded, onToggle }) {
   const [hover, setHover] = useState(false);
-  const recipe = fusionRecipeText(row.name);
 
   return (
     <div>
       <div
-        onClick={onToggle}
+        onClick={(event) => {
+          if (!event.target.closest('[data-fusion-droid]')) onToggle();
+        }}
         onMouseEnter={() => setHover(true)}
         onMouseLeave={() => setHover(false)}
         style={{
@@ -23,7 +24,6 @@ export default function TableRow({ theme, row, gridCols, showRarityCol, expanded
         }}
       >
         <div
-          title={recipe}
           style={{
             fontWeight: 600,
             color: row.nameColor,
@@ -33,7 +33,7 @@ export default function TableRow({ theme, row, gridCols, showRarityCol, expanded
             paddingRight: 6,
           }}
         >
-          {row.name}
+          <FusionDroid name={row.name} />
         </div>
         <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: theme.textSecondary, textAlign: 'center' }}>
           {row.step}
@@ -74,7 +74,6 @@ export default function TableRow({ theme, row, gridCols, showRarityCol, expanded
       {expanded && (
         <div style={{ padding: '8px 13px 12px', fontSize: 11, color: theme.textSecondary, background: theme.tableHeaderBg }}>
           {row.occurrencesText}
-          {recipe && <div>{recipe}</div>}
         </div>
       )}
     </div>

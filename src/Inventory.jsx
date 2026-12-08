@@ -1,5 +1,6 @@
+import FusionDroid from './FusionDroid.jsx';
 import { useEffect, useMemo, useState } from 'react';
-import { CYCLES, DARK, LIGHT, RARITY_BY_NAME, RARITY_COLOR, TIER_STYLE, TYPE_BY_NAME, clampRebirth, fusionRecipeText } from './data.js';
+import { CYCLES, DARK, LIGHT, RARITY_BY_NAME, RARITY_COLOR, TIER_STYLE, TYPE_BY_NAME, clampRebirth, FUSION_RECIPES } from './data.js';
 import { allDroidNames, normalizeInventory, recommendInventory, TIERS } from './inventoryLogic.js';
 import { loadInventoryState, loadPersistedState, saveInventoryState, savePersistedState } from './storage.js';
 import SettingsMenu from './SettingsMenu.jsx';
@@ -59,7 +60,7 @@ export default function Inventory() {
   const card = { background: theme.cardBg, borderRadius: 16, padding: '18px 20px' };
   const label = { display: 'block', marginBottom: 6, fontSize: 11, fontWeight: 700, color: theme.textSecondary };
 
-  return <div style={{ minHeight: '100vh', padding: '28px 20px 50px', background: theme.pageBg, color: theme.text }}>
+  return <div data-theme={dark ? 'dark' : 'light'} style={{ minHeight: '100vh', padding: '28px 20px 50px', background: theme.pageBg, color: theme.text }}>
     <div style={{ maxWidth: 820, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 18 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
         <a href="/" style={{ color: theme.text, textDecoration: 'none', fontSize: 18, fontWeight: 800 }}>🤖 Droid Tycoon RB Planner</a>
@@ -115,9 +116,21 @@ export default function Inventory() {
             const count = inventory.filter((d) => d.name === name && d.tier === tier).length;
             const rarity = RARITY_BY_NAME[name] || '—';
             return <div key={name} style={{ display: 'flex', minWidth: 430, alignItems: 'center', borderTop: `1px solid ${theme.rowBorder}`, background: count ? theme.keepBg : 'transparent' }}>
-              <button type="button" onClick={() => toggle(name)} aria-label={`${count ? 'Remove one' : 'Add'} ${tier} ${name}${count ? ` (${count} owned)` : ''}`} className="inventory-result-grid" style={{ flex: 1, minWidth: 0, display: 'grid', gridTemplateColumns: 'minmax(100px, 1fr) 90px 90px 100px', gap: 6, alignItems: 'center', padding: '9px 13px', border: 0, background: 'transparent', color: theme.text, textAlign: 'left', fontSize: 12, cursor: 'pointer' }}>
-                <strong title={fusionRecipeText(name)} style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}{count > 0 && <span style={{ color: theme.keepFg }}> ✓ {count > 1 ? `×${count}` : ''}</span>}</strong><span>{TYPE_BY_NAME[name] || '—'}</span><span style={{ color: rarity === 'COMMON' && dark ? '#fff' : RARITY_COLOR[rarity] || theme.textMuted, fontWeight: 700 }}>{rarity}</span><span style={{ padding: '3px 6px', borderRadius: 6, background: TIER_STYLE[tier].bg, color: TIER_STYLE[tier].fg, fontSize: 10, fontWeight: 700, textShadow: tier === 'RAINBOW' ? outline : 'none' }}>{tier}</span>
-              </button>
+              <div className="inventory-result-grid" onClick={(event) => {
+                if (!event.target.closest('button')) toggle(name);
+              }} style={{ flex: 1, minWidth: 0, display: 'grid', gridTemplateColumns: 'minmax(100px, 1fr) 90px 90px 100px', gap: 6, alignItems: 'center', padding: '9px 13px', color: theme.text, fontSize: 12, cursor: 'pointer' }}>
+                <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+                  {FUSION_RECIPES[name] && <FusionDroid name={name} style={{ fontWeight: 700 }} />}
+                  <button type="button" onClick={() => toggle(name)} aria-label={`${count ? 'Remove one' : 'Add'} ${tier} ${name}${count ? ` (${count} owned)` : ''}`}
+                    style={{ padding: FUSION_RECIPES[name] ? '3px 6px' : 0, border: 0, borderRadius: 5, background: FUSION_RECIPES[name] ? theme.inputBg : 'transparent', color: theme.text, font: 'inherit', fontWeight: 700, textAlign: 'left', cursor: 'pointer' }}>
+                    {FUSION_RECIPES[name] ? (count ? 'Remove one' : 'Add') : name}
+                    {count > 0 && <span style={{ color: theme.keepFg }}> ✓ {count > 1 ? `×${count}` : ''}</span>}
+                  </button>
+                </div>
+                <span>{TYPE_BY_NAME[name] || '—'}</span>
+                <span style={{ color: rarity === 'COMMON' && dark ? '#fff' : RARITY_COLOR[rarity] || theme.textMuted, fontWeight: 700 }}>{rarity}</span>
+                <span style={{ padding: '3px 6px', borderRadius: 6, background: TIER_STYLE[tier].bg, color: TIER_STYLE[tier].fg, fontSize: 10, fontWeight: 700, textShadow: tier === 'RAINBOW' ? outline : 'none' }}>{tier}</span>
+              </div>
               {count > 0 && <button type="button" onClick={() => add(name)} aria-label={`Add another ${tier} ${name}`} title="Add another copy" style={{ marginRight: 8, border: `1px solid ${theme.keepFg}`, borderRadius: 6, background: theme.keepBg, color: theme.keepFg, fontWeight: 800, cursor: 'pointer' }}>+</button>}
             </div>;
           })}
@@ -140,7 +153,7 @@ export default function Inventory() {
               return <article key={d.id} className="inventory-row" style={{ display: 'grid', gridTemplateColumns: 'minmax(240px, 1fr) minmax(180px, 1.3fr) auto', gap: 10, alignItems: 'center', padding: '9px 12px', border: `1px solid ${theme.border}`, borderRadius: 12 }}>
                 <div style={{ minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <strong title={fusionRecipeText(d.name) || d.name} style={{ flex: 1, minWidth: 0, fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{d.name}</strong>
+                    <strong style={{ flex: 1, minWidth: 0, fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}><FusionDroid name={d.name} /></strong>
                     <select aria-label={`Tier for ${d.name}${d.copyCount > 1 ? ` copy ${d.copyNumber}` : ''}`} value={d.tier} onChange={(event) => updateTier(d.id, event.target.value)} style={{ ...field, minHeight: 30, width: 108, flexShrink: 0, padding: '4px 6px', background: TIER_STYLE[d.tier].bg, color: TIER_STYLE[d.tier].fg, textShadow: d.tier === 'RAINBOW' ? outline : 'none', fontSize: 10, fontWeight: 800 }}>{TIERS.map((t) => <option key={t}>{t}</option>)}</select>
                   </div>
                   {d.copyCount > 1 && <span style={{ display: 'block', fontSize: 10, color: theme.textMuted, marginTop: 3 }}>Copy {d.copyNumber} of {d.copyCount}</span>}

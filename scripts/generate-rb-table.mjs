@@ -3,7 +3,7 @@
 import { writeFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import path from 'path';
-import { CYCLES, TIER_STYLE, fusionRecipeText, parseRaw } from '../src/data.js';
+import { CYCLES, TIER_STYLE, FUSION_RECIPES, parseRaw } from '../src/data.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
@@ -17,9 +17,11 @@ function escapeHtml(s) {
 function droidPill({ tier, name }) {
   const style = TIER_STYLE[tier] || TIER_STYLE.DEFAULT;
   const outline = tier === 'RAINBOW' ? `text-shadow:${OUTLINE};` : '';
-  const recipe = fusionRecipeText(name);
-  const title = recipe ? ` title="${escapeHtml(recipe)}"` : '';
-  return `<span class="pill"${title} style="background:${style.bg};color:${style.fg};${outline}"><span class="pill-tier">${escapeHtml(tier)}</span> ${escapeHtml(name)}</span>`;
+  const content = `<span class="pill-tier">${escapeHtml(tier)}</span> ${escapeHtml(name)}`;
+  const attrs = `class="pill" style="background:${style.bg};color:${style.fg};${outline}"`;
+  const ingredients = FUSION_RECIPES[name];
+  if (!ingredients) return `<span ${attrs}>${content}</span>`;
+  return `<button type="button" ${attrs} data-fusion-droid="${escapeHtml(name)}" data-ingredients="${escapeHtml(JSON.stringify(ingredients))}" aria-label="View fusion recipe for ${escapeHtml(name)}" aria-haspopup="dialog">${content}</button>`;
 }
 
 function cycleTable(rows, cycleNum) {
@@ -52,6 +54,8 @@ const html = `<!doctype html>
 <title>Droid Tycoon Rebirth Requirements — All Cycles & Levels</title>
 <meta name="description" content="The full rebirth requirements data set used by Droid Tycoon RB Planner, published so the community can verify and flag corrections." />
 <link rel="canonical" href="https://nextrebirth.app/rb-requirements.html" />
+<link rel="stylesheet" href="/fusion-dialog.css" />
+<script defer src="/fusion-dialog.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
 <style>

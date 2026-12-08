@@ -1,0 +1,51 @@
+:where(button[data-fusion-droid]) {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+[data-fusion-droid]:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.fusion-dialog {
+  --line: #393c54;
+  --muted: #b2b5d0;
+  --accent: #b6b2ff;
+  --fill: #282b41;
+  box-sizing: border-box;
+  width: min(360px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #1b1d2b;
+  color: #f1f2fa;
+  box-shadow: 0 16px 60px #0005;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+.fusion-dialog[data-theme="light"] {
+  --line: #dfe1ec;
+  --muted: #555a70;
+  --accent: #4338ca;
+  --fill: #f4f3fe;
+  background: white;
+  color: #1c1f2b;
+}
+.fusion-dialog::backdrop { background: rgb(9 12 25 / 65%); }
+.fusion-panel { padding: 20px; }
+.fusion-panel header, .fusion-panel li { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.fusion-panel header { margin-bottom: 14px; }
+.fusion-panel p { margin: 0 0 3px; color: var(--muted); font-size: 13px; }
+.fusion-panel h2 { margin: 0; font-size: 22px; line-height: 1.25; }
+.fusion-panel button {
+  width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 10px;
+  background: transparent; color: inherit; font-size: 22px; cursor: pointer;
+}
+.fusion-panel ul { margin: 0; padding: 0; list-style: none; }
+.fusion-panel li { padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; font-weight: 600; }
+.fusion-panel li strong { padding: 3px 8px; border-radius: 6px; background: var(--fill); color: var(--accent); }
