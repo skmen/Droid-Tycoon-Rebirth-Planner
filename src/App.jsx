@@ -67,7 +67,7 @@ export default function App() {
     saveFusions(updated);
   }
   const showRarityCol = !isMobile;
-  const gridCols = isMobile ? '1fr 56px 76px 92px' : '1fr 60px 85px 90px 100px';
+  const gridCols = isMobile ? 'minmax(0,1fr) 34px 102px' : '1fr 60px 85px 90px 100px';
 
   const nextRow = rows.find((r) => r.step === rebirth + 1);
   const isMaxed = rebirth >= rows.length;
@@ -92,7 +92,7 @@ export default function App() {
   let upcomingTable = remaining.map(decorate).sort((a, b) => a.step - b.step || a.name.localeCompare(b.name));
 
   const q = query.trim().toLowerCase();
-  if (q) upcomingTable = upcomingTable.filter((r) => r.name.toLowerCase().includes(q));
+  if (q) upcomingTable = upcomingTable.filter((r) => r.name.toLowerCase().includes(q) || r.covers?.toLowerCase().includes(q));
   if (filterType !== 'ALL') upcomingTable = upcomingTable.filter((r) => r.type === filterType);
   if (filterRarity !== 'ALL') upcomingTable = upcomingTable.filter((r) => r.rarity === filterRarity);
   if (filterTier !== 'ALL') upcomingTable = upcomingTable.filter((r) => r.tier === filterTier || (filterTier === 'KYBER' && KYBER_COLORS.includes(r.tier)));
@@ -153,7 +153,7 @@ export default function App() {
         badge: '? MULTIPLE MATCHES',
         bg: theme.tableHeaderBg,
         fg: theme.textMuted,
-        detail: `"${query.trim()}" matches several droids: ${shown}. Type the full name or pick one from the suggestions.`,
+        detail: `"${query.trim()}" matches several droids including ${shown}. Type the full name or pick one from the suggestions.`,
       };
     } else {
       const upcomingMatches = remaining.filter((use) => use.name === targetName);
@@ -242,147 +242,81 @@ export default function App() {
               {nextRow.credits} credits · {scenario.budget.steps[rebirth].toLocaleString('en-US')} chips
             </small>}
           </div>
-        } />
-
-        <details className="cp-lookup">
-          <summary>Search droids and filter requirements</summary>
-          <div style={{ background: theme.cardBg, borderRadius: 16, padding: '18px 20px' }}>
-              <h2 style={{ margin: '0 0 4px', fontSize: 14, fontWeight: 700 }}>Keep or sell?</h2>
-              <p style={{ margin: '0 0 12px', fontSize: 12, color: theme.textMuted }}>Type a droid's name to check Cycle {cycle}.</p>
-
-              <input
-                list="droid-names"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="e.g. Mono-WLKR, R7, BB9…"
-                style={{
-                  width: '100%',
-                  boxSizing: 'border-box',
-                  padding: '11px 14px',
-                  borderRadius: 9,
-                  border: `1px solid ${theme.border}`,
-                  fontSize: 14,
-                  marginBottom: 12,
-                  background: theme.inputBg,
-                  color: theme.text,
-                }}
-              />
+        }>
+          <section className="cp-lookup cp-card" aria-label="Search droids">
+            <label htmlFor="droid-search">Keep or sell? · Cycle {cycle}</label>
+            <div className="lookup-filters">
+              <input id="droid-search" type="search" list="droid-names" value={query}
+                onChange={e => setQuery(e.target.value)} placeholder="Search by droid name" />
               <datalist id="droid-names">
-                {droidNamesDatalist.map((n) => (
-                  <option key={n} value={n} />
-                ))}
+                {droidNamesDatalist.map(name => <option key={name} value={name} />)}
               </datalist>
-
-              {verdict && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 15px', borderRadius: 10, background: verdict.bg, marginBottom: 14 }}>
-                  <div style={{ fontSize: 17, fontWeight: 800, color: verdict.fg }}>{verdict.badge}</div>
-                  <div style={{ fontSize: 12, color: verdict.fg, fontWeight: 600 }}>{verdict.detail}</div>
-                </div>
-              )}
-
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
-                <select value={filterType} onChange={(e) => setFilterType(e.target.value)} style={selectStyle(theme)}>
-                  <option value="ALL">All Types</option>
-                  <option value="Worker">Worker</option>
-                  <option value="Astromech">Astromech</option>
-                  <option value="Battle">Battle</option>
-                  <option value="Protocol">Protocol</option>
-                  <option value="Fusion">Fusion</option>
-                </select>
-                {showRarityCol && (
-                  <select value={filterRarity} onChange={(e) => setFilterRarity(e.target.value)} style={selectStyle(theme)}>
-                    <option value="ALL">All Rarities</option>
-                    <option value="COMMON">Common</option>
-                    <option value="RARE">Rare</option>
-                    <option value="EPIC">Epic</option>
-                    <option value="LEGENDARY">Legendary</option>
-                    <option value="MYTHIC">Mythic</option>
-                  </select>
-                )}
-                <select value={filterTier} onChange={(e) => setFilterTier(e.target.value)} style={selectStyle(theme)}>
-                  <option value="ALL">All Tiers</option>
-                  <option value="DEFAULT">Default</option>
-                  <option value="GOLD">Gold</option>
-                  <option value="DIAMOND">Diamond</option>
-                  <option value="RAINBOW">Rainbow</option>
-                  <option value="BESKAR">Beskar</option>
-                  <option value="GALACTIC">Galactic</option>
-                  <option value="STELLAR">Stellar</option>
-                  <option value="KYBER">Kyber (all colors)</option>
-                  {KYBER_COLORS.map((tier) => <option key={tier}>{tier}</option>)}
-                </select>
-              </div>
-
-              <div style={{ maxHeight: 320, overflowY: 'auto', border: `1px solid ${theme.rowBorder}`, borderRadius: 10 }}>
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: gridCols,
-                    fontSize: 10,
-                    fontWeight: 700,
-                    color: theme.textMuted,
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.04em',
-                    padding: '9px 13px',
-                    background: theme.tableHeaderBg,
-                    position: 'sticky',
-                    top: 0,
-                  }}
-                >
-                  <div onClick={() => cycleSort('name')} style={{ cursor: 'pointer', userSelect: 'none', textAlign: 'left' }}>
-                    Droid{sortArrow('name')}
-                  </div>
-                  <div style={{ textAlign: 'center' }}>RB</div>
-                  <div onClick={() => cycleSort('type')} style={{ cursor: 'pointer', userSelect: 'none', textAlign: 'center' }}>
-                    Type{sortArrow('type')}
-                  </div>
-                  {showRarityCol && (
-                    <div onClick={() => cycleSort('rarity')} style={{ cursor: 'pointer', userSelect: 'none', textAlign: 'center' }}>
-                      Rarity{sortArrow('rarity')}
-                    </div>
-                  )}
-                  <div onClick={() => cycleSort('tier')} style={{ cursor: 'pointer', userSelect: 'none', textAlign: 'center' }}>
-                    Tier{sortArrow('tier')}
-                  </div>
-                </div>
-                {upcomingTable.map((row) => (
-                  <TableRow
-                    key={`${row.step}-${row.fusion ?? row.tier}-${row.name}`}
-                    theme={theme}
-                    row={row}
-                    gridCols={gridCols}
-                    showRarityCol={showRarityCol}
-                    expanded={row.expanded}
-                    onToggle={() => setExpandedName((cur) => (cur === row.name ? null : row.name))}
-                  />
-                ))}
-                {upcomingTable.length === 0 && (
-                  <div style={{ padding: '18px 13px', fontSize: 12, color: theme.textMuted, textAlign: 'center' }}>
-                    Nothing left to gather this cycle.
-                  </div>
-                )}
-              </div>
+              <select aria-label="Droid type" value={filterType} onChange={(e) => setFilterType(e.target.value)}>
+                <option value="ALL">All Types</option>
+                <option value="Worker">Worker</option>
+                <option value="Astromech">Astromech</option>
+                <option value="Battle">Battle</option>
+                <option value="Protocol">Protocol</option>
+                <option value="Fusion">Fusion</option>
+              </select>
+              <select aria-label="Rarity" value={filterRarity} onChange={(e) => setFilterRarity(e.target.value)}>
+                <option value="ALL">All Rarities</option>
+                <option value="COMMON">Common</option>
+                <option value="RARE">Rare</option>
+                <option value="EPIC">Epic</option>
+                <option value="LEGENDARY">Legendary</option>
+                <option value="MYTHIC">Mythic</option>
+              </select>
+              <select aria-label="Variant" value={filterTier} onChange={(e) => setFilterTier(e.target.value)}>
+                <option value="ALL">All Tiers</option>
+                <option value="DEFAULT">Default</option>
+                <option value="GOLD">Gold</option>
+                <option value="DIAMOND">Diamond</option>
+                <option value="RAINBOW">Rainbow</option>
+                <option value="BESKAR">Beskar</option>
+                <option value="GALACTIC">Galactic</option>
+                <option value="STELLAR">Stellar</option>
+                <option value="KYBER">Kyber (all colors)</option>
+                {KYBER_COLORS.map((tier) => <option key={tier}>{tier}</option>)}
+              </select>
             </div>
-
-            <div
-              style={{
-                background: theme.cardBg,
-                borderRadius: 16,
-                padding: '16px 18px',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 8,
-                fontSize: 12,
-                color: theme.textSecondary,
-                lineHeight: 1.5,
-              }}
-            >
-              <div>
-                Required droids must be <strong style={{ color: theme.text }}>active</strong> in your base — the rest area counts, the Droidex doesn't.
+            {verdict && (
+              <div className="lookup-verdict" role="status" style={{ color: verdict.fg, background: verdict.bg }}>
+                <strong>{verdict.badge}</strong>
+                <span>{verdict.detail}</span>
               </div>
-              <div>Higher variants cover lower ones. Kyber colors increase from Green to Blue to Purple to Yellow.</div>
+            )}
+            <div className="lookup-results" style={{ '--lookup-cols': gridCols }}>
+              <div className="lookup-header">
+                <div style={{ textAlign: 'left' }}>
+                  <button onClick={() => cycleSort('name')}>Droid{sortArrow('name')}</button>
+                  {isMobile && <> / <button onClick={() => cycleSort('type')}>Type{sortArrow('type')}</button></>}
+                </div>
+                <span>RB</span>
+                {showRarityCol && <>
+                  <button onClick={() => cycleSort('type')}>Type{sortArrow('type')}</button>
+                  <button onClick={() => cycleSort('rarity')}>Rarity{sortArrow('rarity')}</button>
+                </>}
+                <button onClick={() => cycleSort('tier')}>Tier{sortArrow('tier')}</button>
+              </div>
+              {upcomingTable.map(row => (
+                <TableRow
+                  key={JSON.stringify([row.step, row.fusion, row.name, row.covers])}
+                  theme={theme}
+                  row={row}
+                  showRarityCol={showRarityCol}
+                  expanded={row.expanded}
+                  onToggle={() => setExpandedName(cur => cur === row.name ? null : row.name)}
+                />
+              ))}
+              {!upcomingTable.length && <p>{remaining.length
+                ? 'No upcoming requirements match your search or filters.'
+                : 'No requirements remaining this cycle.'}</p>}
             </div>
-        </details>
+            <p>Droids must be active in your base. The rest area counts. The Droidex doesn’t.</p>
+            <p>Higher variants cover lower ones. Kyber colors rank from Green to Blue to Purple to Yellow.</p>
+          </section>
+        </CyclePlanner>
 
         <p style={{ margin: '4px 0 0', fontSize: 11, color: theme.textMuted, textAlign: 'center' }}>
           Requirements are community-sourced and may shift with updates — verify at the Rebirth Station before selling.
@@ -392,15 +326,4 @@ export default function App() {
       </div>
     </div>
   );
-}
-
-function selectStyle(theme) {
-  return {
-    padding: '7px 10px',
-    borderRadius: 8,
-    border: `1px solid ${theme.border}`,
-    background: theme.inputBg,
-    color: theme.text,
-    fontSize: 12,
-  };
 }

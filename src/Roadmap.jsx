@@ -51,7 +51,8 @@ export default function Roadmap() {
       key: tier,
       tier,
       label: `EVOLVE TO ${tier}`,
-      note: KYBER_COLORS.includes(tier) ? 'keep · use this Kyber color or higher' : 'keep · buy any better copy up to this tier',
+      note: tier === KYBER_COLORS.at(-1) ? 'keep · highest Kyber color'
+        : KYBER_COLORS.includes(tier) ? 'keep · use this Kyber color or higher' : 'keep · buy any better copy up to this tier',
       droids: keepers.filter((d) => d.maxTier === tier).sort(byStep),
     })).filter((g) => g.droids.length);
 

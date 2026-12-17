@@ -39,8 +39,8 @@
 .cp-totals b { display:block; color:var(--ink); font-variant-numeric:tabular-nums; }
 .cp-totals [aria-current=step] { color:var(--gold); font-weight:700; border-color:currentColor; background:color-mix(in srgb,var(--gold) 8%,var(--card)); }
 .cp-totals [aria-current=step]::before { content:'▸ '; }
-.cp summary, .cp-lookup summary { cursor:pointer; font-size:13px; color:var(--muted); }
-.cp summary:hover, .cp-lookup summary:hover { color:var(--accent); }
+.cp summary { cursor:pointer; font-size:13px; color:var(--muted); }
+.cp summary:hover { color:var(--accent); }
 .cp nav { display:grid; grid-template-columns:repeat(4,1fr); margin:14px 0 8px; border-bottom:1px solid var(--line); }
 .cp nav button { color:var(--muted); text-align:center; font-weight:600; border-radius:0; border-bottom:2px solid transparent; padding:12px 0; }
 .cp nav small { margin-left:6px; }
@@ -55,8 +55,7 @@
 .cp-cost :is(td,th):first-child { text-align:left; }
 .cp-cost td { padding:4px 0; border-top:1px solid var(--line); }
 .cp button[data-match=selected] { color:var(--accent); }
-.cp-lookup { max-width:760px; width:100%; margin:auto; }
-.cp-lookup > summary { text-align:center; padding:10px; }
+
 @media(max-width:900px) {
   .cp-header { flex-wrap:wrap; }
   .cp-header a { margin-left:auto; }
@@ -136,3 +135,40 @@
 .cp .cp-covered { color:var(--green); }
 .route-sub { margin:5px 0 10px; color:var(--muted); font-size:12px; }
 .route-sub strong { color:var(--accent); }
+
+.cp-lookup { padding:20px; }
+.cp-lookup label, .lookup-header, .lookup-verdict strong {
+  font:700 12px var(--display); text-transform:uppercase; letter-spacing:.06em;
+}
+.cp-lookup label { color:var(--accent); }
+.lookup-filters { display:grid; grid-template-columns:2fr 1fr 1fr 1.25fr; gap:8px; margin:10px 0; }
+.lookup-filters :is(input, select) {
+  min-width:0; color:var(--ink); background:var(--space); font:inherit;
+  border:1px solid var(--panel-edge); border-radius:3px; padding:10px;
+}
+.lookup-filters input { font-size:16px; }
+.lookup-filters :focus { outline:2px solid var(--accent); }
+.lookup-verdict { display:flex; flex-wrap:wrap; align-items:center; gap:5px 14px; margin:12px 0; padding:12px; border-left:3px solid; overflow-wrap:anywhere; }
+.lookup-results { max-height:60vh; overflow:auto; border:1px solid var(--line); border-radius:3px; margin:14px 0; background:var(--space); }
+.lookup-header, .lookup-row { display:grid; grid-template-columns:var(--lookup-cols); align-items:center; padding:10px 12px; }
+.lookup-header { position:sticky; top:0; z-index:1; color:var(--accent); background:var(--card); text-align:center; border-bottom:1px solid var(--panel-edge); }
+.lookup-header button { text-transform:uppercase; text-align:center; }
+.lookup-header button:first-child { text-align:left; }
+.lookup-header button:hover { color:var(--gold); }
+.cp-lookup p { font-size:12px; color:var(--muted); margin:4px 0; }
+.lookup-results p { text-align:center; padding:12px; }
+@media (max-width:700px) {
+  .cp-lookup { padding:14px 10px; }
+  .lookup-filters { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+  .lookup-filters input { grid-column:1/-1; }
+  .lookup-filters select { font-size:12px; padding:9px 3px; }
+  .lookup-header, .lookup-row { padding:8px 6px; }
+  .cp .cp-views { display:grid; grid-template-columns:13fr 15fr 13fr; gap:2px; }
+  .cp .cp-views button { text-align:center; padding:12px 2px; text-wrap:balance; }
+}
+@media (max-width:415px) {
+  .flight-deck .cp .cp-views button { font-size:11px; letter-spacing:.02em; }
+}
+@media (max-width:350px) {
+  .cp .cp-views button { padding-inline:10px; }
+}

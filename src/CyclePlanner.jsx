@@ -1,11 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CYCLES, FUSION_RECIPES, TIER_STYLE, tierCovers } from './data.js';
+import { CYCLES, FUSION_RECIPES, KYBER_COLORS, TIER_STYLE, tierCovers } from './data.js';
 import FusionCollection from './FusionCollection.jsx';
 import { LEVELS, PHASES, cyclePlan, phaseOf, phaseOutline } from './plannerLogic.js';
 import './cyclePlanner.css';
 import ShoppingList from './ShoppingList.jsx';
 
 const fmt = n => n.toLocaleString('en-US');
+
+function minimumVariant(tier) {
+  return tier === KYBER_COLORS.at(-1) ? tier : tier + ' or higher';
+}
 
 function Tier({ tier }) {
   const { bg, fg } = TIER_STYLE[tier];
@@ -78,7 +82,7 @@ function RecipeAction({ fusion, highlight, due = false }) {
     {reserve?.map(part => <p key={part.name + part.step} className="route-reserve">
       {part.fusion
         ? <>Reserve {part.count} other {part.name} for {part.fusion} at RB {part.step}.</>
-        : <>{name} at {part.tier} or higher covers {part.name} at RB {part.step}. Otherwise keep a separate copy.</>}
+        : <>{name} at {minimumVariant(part.tier)} covers {part.name} at RB {part.step}. Otherwise keep a separate copy.</>}
     </p>)}
     <FusionCost fusion={fusion} />
   </div>;
@@ -121,7 +125,7 @@ function Outline({ cycle, start, phase, highlight, preview, scenario }) {
         </div>
         {row.targets.filter(d => d.alternatives?.length).map(d =>
           <p className="route-sub" key={d.name}>
-            <strong>{d.alternatives.join(' or ')}</strong> at {d.tier} or higher can cover {d.name}.
+            <strong>{d.alternatives.join(' or ')}</strong> at {minimumVariant(d.tier)} can cover {d.name}.
           </p>)}
         {row.due.map(f => <RecipeAction key={f.name} fusion={f} highlight={highlight} due />)}
         <details open={i === 0 || row.ahead.length > 0}>
@@ -133,8 +137,8 @@ function Outline({ cycle, start, phase, highlight, preview, scenario }) {
   </section>;
 }
 
-export default function CyclePlanner({ cycle, rebirth, controls, scenario, setFusion }) {
-  const [shopping, setShopping] = useState(true);
+export default function CyclePlanner({ cycle, rebirth, controls, scenario, setFusion, children }) {
+  const [view, setView] = useState('Shopping List');
   const [preview, setPreview] = useState(null);
   const [pinned, setPinned] = useState(null);
   const [hover, setHover] = useState(null);
@@ -193,15 +197,15 @@ export default function CyclePlanner({ cycle, rebirth, controls, scenario, setFu
       </div>
     </div>
     <div className="cp-views" role="group" aria-label="Planner view">
-      {['Shopping List', 'Rebirth Planner'].map((label, i) =>
-        <button key={label} aria-pressed={shopping === (i === 0)} onClick={() => {
-          setShopping(i === 0);
+      {['Shopping List', 'Rebirth Planner', 'Search Droids'].map(label =>
+        <button key={label} aria-pressed={view === label} onClick={() => {
+          setView(label);
           setPreview(null);
           setPinned(null);
           setHover(null);
         }}>{label}</button>)}
     </div>
-    {shopping ? <>
+    {view === 'Search Droids' ? children : view === 'Shopping List' ? <>
       <Sales sales={sales} rebirth={rebirth} />
       <ShoppingList key={cycle} cycle={cycle} droids={droids} active={active} related={related}
         pinned={pinned} onClear={() => { setPinned(null); setHover(null); }} />

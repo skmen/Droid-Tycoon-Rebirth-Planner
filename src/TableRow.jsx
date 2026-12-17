@@ -1,7 +1,7 @@
 import FusionDroid from './FusionDroid.jsx';
 import { useState } from 'react';
 
-export default function TableRow({ theme, row, gridCols, showRarityCol, expanded, onToggle }) {
+export default function TableRow({ theme, row, showRarityCol, expanded, onToggle }) {
   const [hover, setHover] = useState(false);
 
   return (
@@ -12,11 +12,9 @@ export default function TableRow({ theme, row, gridCols, showRarityCol, expanded
         }}
         onMouseEnter={() => setHover(true)}
         onMouseLeave={() => setHover(false)}
+        className="lookup-row"
         style={{
-          display: 'grid',
-          gridTemplateColumns: gridCols,
-          padding: '9px 13px',
-          fontSize: 12,
+          fontSize: 13,
           borderTop: `1px solid ${theme.rowBorder}`,
           alignItems: 'center',
           cursor: 'pointer',
@@ -27,34 +25,22 @@ export default function TableRow({ theme, row, gridCols, showRarityCol, expanded
           style={{
             fontWeight: 600,
             color: row.nameColor,
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
+            overflowWrap: 'anywhere',
             paddingRight: 6,
           }}
         >
           <FusionDroid name={row.name} />{row.count > 1 && ` ×${row.count}`}
+          {!showRarityCol && <small style={{ display: 'block' }}>{row.type}</small>}
           {row.covers && <div style={{ fontSize: 11, color: theme.keepFg }}>Covers {row.covers}</div>}
           {row.fusion && <div style={{ fontSize: 11, color: theme.textSecondary }}>For <FusionDroid name={row.fusion} /></div>}
         </div>
         <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: theme.textSecondary, textAlign: 'center' }}>
           {row.step}
         </div>
-        <div
-          style={{
-            fontSize: 11,
-            color: theme.textSecondary,
-            textAlign: 'center',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          {row.type}
-        </div>
-        {showRarityCol && (
+        {showRarityCol && <>
+          <div style={{ fontSize: 12, color: theme.textSecondary, textAlign: 'center' }}>{row.type}</div>
           <div style={{ fontSize: 11, fontWeight: 700, color: row.rarityColor, textAlign: 'center' }}>{row.rarity}</div>
-        )}
+        </>}
         <div style={{ textAlign: 'center' }}>
           <span
             style={{
@@ -64,7 +50,7 @@ export default function TableRow({ theme, row, gridCols, showRarityCol, expanded
               background: row.tierBg,
               color: row.tierFg,
               padding: '3px 7px',
-              borderRadius: 6,
+              borderRadius: 3,
               textShadow: row.textOutline,
               whiteSpace: 'nowrap',
             }}
