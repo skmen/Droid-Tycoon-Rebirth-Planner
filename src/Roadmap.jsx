@@ -1,8 +1,8 @@
 import FusionDroid from './FusionDroid.jsx';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { CYCLES, DARK, KYBER_COLORS, LIGHT, RARITY_BY_NAME, RARITY_COLOR, TIER_DOT_COLOR, TIER_ORDER, TIER_STYLE, TYPE_BY_NAME, buildCycleRoadmap, FUSION_RECIPES } from './data.js';
+import { CYCLES, DARK, KYBER_COLORS, LIGHT, RARITY_BY_NAME, rarityText, TIER_DOT_COLOR, TIER_ORDER, TIER_STYLE, TYPE_BY_NAME, buildCycleRoadmap, FUSION_RECIPES } from './data.js';
 import { loadPersistedState, savePersistedState } from './storage.js';
-import SettingsMenu from './SettingsMenu.jsx';
+import { SiteHeader, SiteFooter } from './SiteNavigation.jsx';
 
 const OUTLINE = '-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000';
 const TIER_GROUPS = Object.keys(TIER_ORDER).sort((a, b) => TIER_ORDER[b] - TIER_ORDER[a]);
@@ -26,11 +26,11 @@ export default function Roadmap() {
   const roadmap = useMemo(() => {
     return buildCycleRoadmap(CYCLES[cycle - 1], startStep).map((d) => {
       const rarity = RARITY_BY_NAME[d.name] || '';
-      const rawRarityColor = RARITY_COLOR[rarity] || theme.textSecondary;
+      const rarityColor = rarityText(rarity, dark) || theme.textSecondary;
       return {
         ...d,
         rarity: rarity || '—',
-        rarityColor: rarity === 'COMMON' && dark ? '#ffffff' : rawRarityColor,
+        rarityColor,
         type: TYPE_BY_NAME[d.name] || '—',
         lastStep: d.occurrences[d.occurrences.length - 1].step,
       };
@@ -71,21 +71,10 @@ export default function Roadmap() {
   const oneOffCount = roadmap.length - keeperCount;
 
   return (
-    <div data-theme={dark ? 'dark' : 'light'} style={{ minHeight: '100vh', padding: '28px 20px 50px', background: theme.pageBg, color: theme.text, transition: 'background 0.15s' }}>
-      <div style={{ maxWidth: 1040, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 18 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-          <a href="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', color: 'inherit' }}>
-            <svg width="36" height="36" viewBox="0 0 36 36" style={{ flexShrink: 0 }}>
-              <rect width="36" height="36" rx="10" fill="#312e81" />
-              <path d="M9 22a9 9 0 0 1 18 0z" fill="#818cf8" />
-              <circle cx="14.5" cy="17" r="1.8" fill="#1f2430" />
-              <circle cx="21.5" cy="17" r="1.8" fill="#1f2430" />
-              <rect x="9" y="24" width="18" height="4" rx="2" fill="#4f46e5" />
-            </svg>
-            <span style={{ fontSize: 18, fontWeight: 800, letterSpacing: '-0.02em' }}>Droid Tycoon RB Planner</span>
-          </a>
-          <SettingsMenu theme={theme} dark={dark} onToggleTheme={() => setDark((d) => !d)} showAds={false} onToggleAds={() => {}} adsEnabled={false} />
-        </div>
+    <div className="flight-deck" data-theme={dark ? 'dark' : 'light'} style={{ minHeight: '100vh', padding: '28px 20px 50px' }}>
+      <div className="cp-shell">
+        <SiteHeader cycle={cycle} theme={theme} dark={dark} onToggleTheme={() => setDark(d => !d)}
+          onCycle={n => { setCycle(n); setStartInput(String(startSteps[n] ?? 1)); }} />
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 4 }}>
           <a
@@ -106,27 +95,9 @@ export default function Roadmap() {
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-          {CYCLES.map((_, i) => i + 1).map((n) => (
-            <button
-              key={n}
-              onClick={() => { setCycle(n); setStartInput(String(startSteps[n] ?? 1)); }}
-              style={{
-                padding: '9px 15px', borderRadius: 9,
-                border: `1px solid ${n === cycle ? theme.accent : theme.pillBorder}`,
-                background: n === cycle ? theme.accent : theme.pillBg,
-                color: n === cycle ? '#fff' : theme.text,
-                fontWeight: 700, fontSize: 13, cursor: 'pointer',
-              }}
-            >
-              Cycle {n}
-            </button>
-          ))}
-        </div>
-
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
           <label htmlFor="roadmap-rebirth" style={{ fontSize: 12, fontWeight: 700, color: theme.textSecondary }}>
-            Current rebirth level
+            Start at RB
           </label>
           <input
             id="roadmap-rebirth"
@@ -150,13 +121,13 @@ export default function Roadmap() {
 
         <div
           style={{
-            background: theme.cardBg, borderRadius: 14, padding: '12px 16px', fontSize: 12.5,
+            background: theme.cardBg, borderLeft: `3px solid ${theme.accent}`, padding: '12px 16px', fontSize: 12.5,
             color: theme.textSecondary, lineHeight: 1.55, display: 'flex', flexDirection: 'column', gap: 4,
           }}
         >
           <div>
             Each row is one droid needed from RB {startStep} through RB {stepCount}. A dot is a rebirth that needs it, colored by the tier it's
-            needed at. The solid line runs through its last direct requirement. Check <a href="/" style={{ color: theme.accent }}>Keep or sell?</a> for later fusion recipes that use it.
+            needed at. The solid line runs through its last direct requirement. Check <a href="/" style={{ color: theme.accent }}>the planner</a> for later fusion recipes that use it.
           </div>
           <div>
             <strong style={{ color: theme.keepFg }}>{keeperCount} keepers</strong> recur in the remaining rebirths, banded by how far they
@@ -171,18 +142,7 @@ export default function Roadmap() {
           Requirements are community-sourced and may shift with updates — verify at the Rebirth Station before selling.
         </p>
 
-        <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '6px 16px' }}>
-          {[
-            ['Privacy Policy', '/privacy.html'],
-            ['About', '/about.html'],
-            ['Contact', '/contact.html'],
-            ['RB Requirements', '/rb-requirements.html'],
-          ].map(([label, href]) => (
-            <a key={href} href={href} style={{ fontSize: 11, color: theme.textMuted, textDecoration: 'underline' }}>
-              {label}
-            </a>
-          ))}
-        </div>
+        <SiteFooter />
       </div>
     </div>
   );
@@ -269,7 +229,7 @@ function TimelineChart({ theme, bands, startStep, stepCount }) {
   );
 
   return (
-    <div ref={wrapRef} style={{ background: theme.cardBg, borderRadius: 16, padding: '14px 12px 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+    <div className="cp-card" ref={wrapRef} style={{ background: theme.cardBg, padding: '14px 12px 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px 13px', alignItems: 'center', padding: '0 2px' }}>
         {TIER_GROUPS.map((tier) => (
           <span key={tier} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>

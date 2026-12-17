@@ -12,18 +12,18 @@
 }
 [data-fusion-droid]:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .fusion-dialog {
-  --line: #393c54;
-  --muted: #b2b5d0;
-  --accent: #b6b2ff;
-  --fill: #282b41;
+  --line: #496979;
+  --muted: #a1b7c5;
+  --accent: #87e6fa;
+  --fill: #112e3c;
   box-sizing: border-box;
   width: min(360px, calc(100% - 32px));
   max-height: calc(100% - 32px);
   margin: auto;
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: 16px;
-  background: #1b1d2b;
+  border-radius: 5px;
+  background: #0d1822;
   color: #f1f2fa;
   box-shadow: 0 16px 60px #0005;
   font-family: 'Inter', system-ui, sans-serif;
@@ -31,8 +31,8 @@
 .fusion-dialog[data-theme="light"] {
   --line: #dfe1ec;
   --muted: #555a70;
-  --accent: #4338ca;
-  --fill: #f4f3fe;
+  --accent: #00627f;
+  --fill: #e0f4fa;
   background: white;
   color: #1c1f2b;
 }
@@ -43,7 +43,7 @@
 .fusion-panel p { margin: 0 0 3px; color: var(--muted); font-size: 13px; }
 .fusion-panel h2 { margin: 0; font-size: 22px; line-height: 1.25; }
 .fusion-panel button {
-  width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 10px;
+  width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 4px;
   background: transparent; color: inherit; font-size: 22px; cursor: pointer;
 }
 .fusion-panel ul { margin: 0; padding: 0; list-style: none; }

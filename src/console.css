@@ -1,0 +1,73 @@
+.flight-deck .cp-shell { --belt-bg:var(--space); color:var(--ink); }
+.cp-header .cp-cycles { background:var(--card); border:1px solid var(--line); border-radius:5px; padding:3px; }
+.cp-header .cp-cycles button { font:700 12px var(--display); text-transform:uppercase; border-radius:3px; letter-spacing:.04em; }
+.cp-header .cp-cycles [aria-pressed=true], .cp-header .cp-cycles [aria-pressed=true]:hover {
+  background:var(--target); color:#171811; clip-path:polygon(0 0,100% 0,100% 75%,calc(100% - 8px) 100%,0 100%);
+}
+.flight-deck .cp-card {
+  position:relative; border-radius:4px; border-color:var(--panel-edge);
+  background:linear-gradient(110deg, var(--subtle),transparent 64%),var(--card);
+  box-shadow:inset 0 3px var(--line);
+}
+.cp-card::before,.cp-card::after { content:''; position:absolute; pointer-events:none; }
+.cp-card::before { top:-1px; left:20px; height:3px; width:82px; background:var(--accent); box-shadow:0 0 11px color-mix(in srgb,var(--accent) 45%,transparent); }
+.cp-card::after { top:10px; right:14px; height:7px; width:48px; transform:skew(-30deg); background:repeating-linear-gradient(90deg,var(--panel-edge) 0 4px,transparent 4px 8px); }
+.cp-top { background-image:linear-gradient(90deg,transparent 98%,#649abd0a 98%),linear-gradient(transparent 98%,#649abd0a 98%); background-size:34px 34px; }
+.cp .cp-controls label,.cp .cp-top h2,.cp .cp-views button,.cp .belt-column h2 {
+  text-transform:uppercase; font:700 12px var(--display); letter-spacing:.07em;
+}
+.cp .cp-top h2 { color:var(--accent); }
+.cp .cp-controls button,.cp .cp-level input,.cp .belt-expand { border-radius:4px; }
+.cp .cp-level button { background:var(--accent); color:var(--space); }
+.cp .cp-level input { background:var(--space); border-color:var(--panel-edge); }
+.cp .cp-targets { gap:12px; }
+.cp .cp-targets button {
+  padding:8px 10px; background:color-mix(in srgb,var(--space) 60%,transparent); border:1px solid var(--line);
+  border-radius:3px; border-left:3px solid var(--panel-edge); font-family:var(--display);
+}
+.cp .cp-targets button:enabled:hover { border-color:var(--gold); }
+.cp .cp-targets button[data-match=selected],.cp .cp-picks button[data-match=selected] {
+  color:var(--gold); border-color:var(--gold); background:color-mix(in srgb,var(--target) 12%,var(--card));
+  box-shadow:inset 0 0 0 1px var(--gold);
+}
+.cp .cp-targets button[data-match=selected] small { color:inherit; }
+.cp .cp-picks button { padding:3px 5px; border-radius:2px; }
+.cp .cp-tools { background:var(--card); }
+.cp .cp-views button[aria-pressed=true] { color:var(--gold); border-color:var(--gold); }
+.cp .belt-column,.cp .belt-column h2,.cp .belt-row:last-child { border-radius:3px; }
+.cp .belt-column h2 { border-top:2px solid var(--rarity); z-index:1; font-size:13px; letter-spacing:.04em; }
+.cp .belt-column h2 small { text-transform:none; letter-spacing:0; font-family:var(--display); }
+.cp .belt-column h2::before { border-radius:1px; transform:rotate(45deg); width:6px; height:6px; }
+.cp .belt-row { scroll-margin:60px; }
+.cp .belt-check { border-radius:2px; }
+.cp .belt-lock {
+  padding:5px 10px; font:700 12px var(--display); background:var(--target); color:#121719;
+  border-radius:3px; text-transform:uppercase;
+}
+.cp .belt-row[data-match=related] {
+  background:var(--match); box-shadow:inset 3px 0 var(--accent),inset 0 0 0 1px var(--accent);
+}
+.cp .belt-row[data-match=related] b { color:var(--accent); }
+.cp .belt-row[data-match=selected] {
+  background:var(--target); color:#101819;
+  box-shadow:inset 0 0 0 2px #fff4ba,0 0 14px #ffcd383d;
+  border-color:var(--target);
+}
+.cp .belt-row[data-match=selected] :is(b,small,button) { color:#101819; }
+.cp .belt-row[data-match=selected] .belt-check { border:2px solid #15222a; }
+.cp .belt-row[data-match=selected][data-done=true] .belt-check { background:#15222a; color:var(--target); }
+.cp .belt-row[data-match=selected] .belt-check[data-partial=true]::before { background:#15222a; }
+.belt-column:has([data-match=selected]) h2 { box-shadow:inset 0 -2px var(--target); }
+.cp button:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+@media(max-width:1000px) {
+  .cp .belt-column h2 { font-size:11px; }
+  .cp-header .cp-cycles button { font-size:11px; letter-spacing:0; }
+}
+@media(max-width:700px) {
+  .cp .cp-targets { gap:5px; }
+  .cp .cp-targets button { padding:7px 4px; font-size:12px; }
+  .cp .cp-targets small { font-size:10px; }
+  .cp .cp-controls label,.cp .cp-top h2,.cp .cp-views button { font-size:11px; }
+  .cp-header .cp-cycles button { font-size:10px; }
+  .cp .cp-picks { gap:3px; }
+}

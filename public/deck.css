@@ -1,0 +1,34 @@
+/* The two themes share the same indicator colors and selection hierarchy. */
+.flight-deck {
+  --card:#0d1822; --ink:#e6f2f7; --line:#263c49; --muted:#a1b7c5;
+  --subtle:#132634; --accent:#87e6fa; --soft:#112e3c; --green:#79e7bd;
+  --match:#104358; --sell:#ff8e7b; --gold:#ffda72; --panel-edge:#496979;
+  --target:#ffdb67; --cyan:#7ceaff; --space:#060c12;
+  --display: 'JetBrains Mono',Consolas,monospace;
+  background:radial-gradient(ellipse 75% 440px at 55% -5%,#173348a1,transparent),url('/starfield.svg'),var(--space);
+}
+.flight-deck[data-theme=light] {
+  --card:#fff; --ink:#122535; --line:#c8d6de; --muted:#475f71; --subtle:#ebf2f5;
+  --accent:#00627f; --soft:#e0f4fa; --green:#046951; --match:#c2eff8; --sell:#ad3129;
+  --gold:#805100; --panel-edge:#7d9bac; --space:#eef3f5;
+  background:var(--space);
+}
+.flight-deck .brand {
+  display:inline-flex; align-items:center; margin:0; color:var(--gold); font:900 20px Inter,system-ui,sans-serif;
+  text-decoration:none; text-transform:uppercase; letter-spacing:-.04em;
+}
+.brand::before {
+  content:''; width:43px; height:43px; margin-right:10px; background:currentColor;
+  mask:url('/emblem.svg') center/contain no-repeat;
+}
+.brand span { color:var(--ink); }
+.site-footer {
+  display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; justify-content:center;
+  padding-top:18px; border-top:1px solid var(--line); font-size:12px;
+}
+.site-footer a { color:var(--muted); text-decoration:none; }
+.site-footer a:hover { color:var(--accent); text-decoration:underline; }
+@media(max-width:700px) {
+  .flight-deck .brand { font-size:16px; }
+  .brand::before { width:28px; height:28px; margin-right:5px; }
+}

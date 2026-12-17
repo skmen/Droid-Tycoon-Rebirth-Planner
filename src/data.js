@@ -41,18 +41,18 @@ export const TIER_DOT_COLOR = {
 };
 
 export const LIGHT = {
-  pageBg: '#f4f5f9', cardBg: '#fff', text: '#1c1f2b', textSecondary: '#6b7280', textMuted: '#9199ab',
+  pageBg: '#f4f5f9', cardBg: '#fff', text: '#1c1f2b', textSecondary: '#6b7280', textMuted: '#475f71',
   border: '#dfe1ec', inputBg: '#f9fafc', adBg: '#eceefa', adBorder: '#c7cbe0', adText: '#8b8fa8',
-  tableHeaderBg: '#f9fafc', rowBorder: '#f1f2f7', accent: '#4f46e5', accentSoftBg: '#f5f3ff',
+  tableHeaderBg: '#f9fafc', rowBorder: '#f1f2f7', accent: '#00627f', accentSoftBg: '#e0f4fa',
   unlockBg: '#ecfdf5', unlockFg: '#0d9488', pillBg: '#f9fafc', pillBorder: '#dfe1ec',
   keepBg: '#ecfdf5', keepFg: '#047857', sellBg: '#fef2f2', sellFg: '#b91c1c',
 };
 
 export const DARK = {
-  pageBg: '#131420', cardBg: '#1b1d2b', text: '#e7e8f0', textSecondary: '#9296b0', textMuted: '#6b7086',
-  border: '#2c2f42', inputBg: '#20222f', adBg: '#1f2233', adBorder: '#33364d', adText: '#6b7086',
-  tableHeaderBg: '#20222f', rowBorder: '#2a2c3d', accent: '#818cf8', accentSoftBg: '#211f42',
-  unlockBg: '#0f2f2b', unlockFg: '#34d399', pillBg: '#20222f', pillBorder: '#2c2f42',
+  pageBg: '#060c12', cardBg: '#0d1822', text: '#e6f2f7', textSecondary: '#a1b7c5', textMuted: '#95adbd',
+  border: '#263c49', inputBg: '#132634', adBg: '#1f2233', adBorder: '#33364d', adText: '#95adbd',
+  tableHeaderBg: '#132634', rowBorder: '#263c49', accent: '#87e6fa', accentSoftBg: '#112e3c',
+  unlockBg: '#0f2f2b', unlockFg: '#34d399', pillBg: '#132634', pillBorder: '#263c49',
   keepBg: '#132a20', keepFg: '#34d399', sellBg: '#301619', sellFg: '#f87171',
 };
 
@@ -72,6 +72,14 @@ export const FUSION_RECIPES = droidData.fusionRecipes;
 export const RARITY_COLOR = {
   COMMON: '#000000', RARE: '#00b8d9', EPIC: '#6b21a8', LEGENDARY: '#f97316', MYTHIC: '#e0338e',
 };
+
+const DARK_RARITY_COLOR = {
+  COMMON: '#dbe7f2', RARE: '#56c8f9', EPIC: '#be96ff', LEGENDARY: '#ffaf60', MYTHIC: '#ff7bba',
+};
+
+export function rarityText(rarity, dark) {
+  return (dark ? DARK_RARITY_COLOR : RARITY_COLOR)[rarity];
+}
 
 export function tierCovers(owned, required) {
   if (KYBER_COLORS.includes(required)) return owned === required;

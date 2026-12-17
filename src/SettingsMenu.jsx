@@ -30,7 +30,7 @@ export default function SettingsMenu({ theme, dark, onToggleTheme, showAds, onTo
           width: 38,
           height: 38,
           padding: 0,
-          borderRadius: 9,
+          borderRadius: 4,
           border: `1px solid ${theme.border}`,
           background: theme.cardBg,
           color: theme.text,
@@ -50,7 +50,7 @@ export default function SettingsMenu({ theme, dark, onToggleTheme, showAds, onTo
             minWidth: 180,
             background: theme.cardBg,
             border: `1px solid ${theme.border}`,
-            borderRadius: 12,
+            borderRadius: 5,
             boxShadow: '0 8px 24px rgba(0,0,0,0.25)',
             padding: 6,
             zIndex: 50,
@@ -62,10 +62,9 @@ export default function SettingsMenu({ theme, dark, onToggleTheme, showAds, onTo
           <MenuRow theme={theme} label="Dark theme" on={dark} onClick={onToggleTheme} />
           {adsEnabled && <MenuRow theme={theme} label="Show ads" on={showAds} onClick={onToggleAds} />}
           <div style={{ height: 1, background: theme.border, margin: '4px 2px' }} />
-          <MenuLink theme={theme} href="/inventory.html">Droid Inventory</MenuLink>
-          <MenuLink theme={theme} href="/rb-requirements.html">RB Requirements</MenuLink>
-          <MenuLink theme={theme} href="/calculator.html">Credit Calculator</MenuLink>
+          <MenuLink theme={theme} href="/">Rebirth Planner</MenuLink>
           <MenuLink theme={theme} href="/roadmap.html">Rebirth Roadmap</MenuLink>
+          <MenuLink theme={theme} href="/how-to.html">How to use</MenuLink>
         </div>
       )}
     </div>

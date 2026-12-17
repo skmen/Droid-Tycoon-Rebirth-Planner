@@ -225,7 +225,7 @@ export default function Calculator() {
             ['About', '/about.html'],
             ['Contact', '/contact.html'],
             ['How to use', '/how-to.html'],
-            ['RB Requirements', '/rb-requirements.html'],
+            ['How to use', '/how-to.html'],
             ['Rebirth Roadmap', '/roadmap.html'],
           ].map(([label, href]) => (
             <a key={href} href={href} style={{ fontSize: 11, color: theme.textMuted, textDecoration: 'underline' }}>

@@ -9,7 +9,7 @@ export default defineConfig({
         main: 'index.html',
         calculator: 'calculator.html',
         roadmap: 'roadmap.html',
-        inventory: 'inventory.html',
+        // Inventory stays available to developers but isn't published.
       },
     },
   },

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="43" height="43" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="24" cy="24" r="21" stroke-dasharray="27 6" transform="rotate(9 24 24)" />
+              <path d="M10 28V23a14 14 0 0 1 28 0v5zM10 32h28M15 36h18M14 24h5m11 0h5M24 9v5" />
+              <circle cx="24" cy="21" r="4" fill="currentColor" />
+            </svg>
