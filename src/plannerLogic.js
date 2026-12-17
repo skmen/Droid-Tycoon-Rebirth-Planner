@@ -1,4 +1,4 @@
-import { CYCLES, FUSION_RECIPES, RARITY_BY_NAME, TIER_ORDER, highestRequiredTier, remainingRequirements } from './data.js';
+import { CYCLES, FUSION_RECIPES, RARITY_BY_NAME, TIER_ORDER, buildCycleRoadmap, highestRequiredTier, remainingRequirements } from './data.js';
 
 export const PHASES = [[1, 9], [10, 23], [24, 40], [41, 50]];
 export const phaseOf = step => PHASES.findIndex(([start, end]) => step >= start && step <= end);
@@ -52,6 +52,18 @@ function budgetFor(uses) {
 const requirements = CYCLES.map(rows => remainingRequirements(rows, 0));
 export const BUDGETS = requirements.map(budgetFor);
 
+// A trait stays on the keeper. Its full-cycle value doesn't shrink when the
+// player advances or previews a different phase. Fusion inputs are consumed.
+const traitPicks = CYCLES.map(rows => buildCycleRoadmap(rows)
+  .filter(d => d.occurrences.length > 1 && !FUSION_RECIPES[d.name])
+  .map(({ name, firstStep, occurrences }) => ({
+    name, first: firstStep, last: occurrences.at(-1).step, direct: occurrences,
+    span: occurrences.at(-1).step - firstStep,
+  }))
+  .sort((a, b) => b.span - a.span || b.direct.length - a.direct.length ||
+    a.first - b.first || a.name.localeCompare(b.name))
+  .slice(0, 2));
+
 export function cyclePlan(cycle, rebirth, preview = null) {
   const uses = requirements[cycle - 1];
   // Keep the next RB independent of phase previews. Recipe inputs have no tier.
@@ -65,12 +77,10 @@ export function cyclePlan(cycle, rebirth, preview = null) {
   const start = preview === null ? rebirth + 1 : PHASES[preview][0];
   const groups = new Map();
   const lastUse = new Map();
-  const firstDirect = new Map();
   const fusions = [];
   for (const use of uses) {
     const { name, step, fusion, count } = use;
     lastUse.set(name, step);
-    if (!fusion && !firstDirect.has(name)) firstDirect.set(name, step);
     if (step < start) continue;
     if (!fusion && FUSION_RECIPES[name]) {
       fusions.push({ ...use, plan: fusionPlan(name, use.tier) });
@@ -85,23 +95,18 @@ export function cyclePlan(cycle, rebirth, preview = null) {
   }
 
   const droids = [...groups.values()].map(group => {
-    const { name, direct, extra } = group;
-    const first = firstDirect.get(name);
-    const last = direct.at(-1)?.step;
+    const { direct, extra } = group;
     const stage = direct.length ? phaseOf(direct[0].step) : PHASES.length;
     const window = direct.filter(use => phaseOf(use.step) === stage);
     return {
-      ...group, first, last, stage, window,
+      ...group, stage, window,
       goal: window.length ? highestRequiredTier(window) : null,
       copies: Number(!!direct.length) + extra,
-      span: last > first ? last - Math.max(first, rebirth + 1) : 0,
     };
   }).sort((a, b) => b.window.length - a.window.length || b.extra - a.extra ||
     (a.direct[0]?.step ?? 99) - (b.direct[0]?.step ?? 99) || a.name.localeCompare(b.name));
 
-  const picks = droids.filter(d => d.span >= 10)
-    .sort((a, b) => b.span - a.span || b.direct.length - a.direct.length || a.first - b.first)
-    .slice(0, 2);
+  const picks = traitPicks[cycle - 1];
   // Never suggest selling based on a preview of a later phase.
   const sales = preview === null ? [...lastUse].filter(([, step]) => step <= rebirth)
     .sort((a, b) => b[1] - a[1]) : [];
@@ -148,3 +153,20 @@ function buildOutline(rows, uses) {
 }
 
 export const OUTLINES = CYCLES.map((rows, i) => buildOutline(rows, requirements[i]));
+
+export function phaseOutline(cycle, start, phase, preview) {
+  const steps = OUTLINES[cycle - 1];
+  const upcoming = steps.slice(start - 1, PHASES[phase][1]);
+  // A preview has no completed step and must never infer player history.
+  if (preview || start === 1) return { upcoming, previous: null, earlier: [] };
+
+  const previous = steps[start - 2];
+  const earlier = new Map();
+  for (const row of steps.slice(0, start - 2)) {
+    for (const f of row.ahead) {
+      if (f.step <= start || previous.ahead.some(item => item.name === f.name)) continue;
+      earlier.set(f.name, { ...f, reserve: f.reserve.filter(part => part.step >= start) });
+    }
+  }
+  return { upcoming, previous, earlier: [...earlier.values()] };
+}

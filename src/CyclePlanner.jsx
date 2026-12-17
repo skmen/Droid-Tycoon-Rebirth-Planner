@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CYCLES, FUSION_RECIPES, TIER_STYLE } from './data.js';
-import { BUDGETS, LEVELS, OUTLINES, PHASES, cyclePlan, phaseOf } from './plannerLogic.js';
+import { BUDGETS, LEVELS, PHASES, cyclePlan, phaseOf, phaseOutline } from './plannerLogic.js';
 import './cyclePlanner.css';
 import ShoppingList from './ShoppingList.jsx';
 
@@ -13,14 +13,16 @@ function Tier({ tier }) {
 
 function Budget({ cycle, rebirth }) {
   const budget = BUDGETS[cycle - 1];
+  const currentPhase = phaseOf(rebirth + 1);
   const left = budget.steps.slice(rebirth).reduce((a, b) => a + b, 0);
   return <details className="cp-budget">
     <summary>Chip budget · {fmt(left)} left</summary>
     <div className="cp-totals">
-      {BUDGETS.map((b, i) => <span key={i}>Cycle {i + 1}<b>{fmt(b.total)}</b></span>)}
-    </div>
-    <div className="cp-totals">
-      {budget.phases.map((n, i) => <span key={i}>Phase {i + 1}<b>{fmt(n)}</b></span>)}
+      {budget.phases.map((n, i) => (
+        <span key={i} aria-current={i === currentPhase ? 'step' : undefined}>
+          Phase {i + 1}<b>{fmt(n)}</b>
+        </span>
+      ))}
     </div>
     <p>Cycle {cycle} includes {fmt(budget.fusion)} chips for fusion droids. Counts assume Default copies, retained upgrades and no early spending. Kyber crystals are separate.</p>
   </details>;
@@ -83,23 +85,15 @@ function AfterStep({ row, highlight }) {
 }
 
 function Outline({ cycle, start, phase, highlight, preview }) {
-  const steps = OUTLINES[cycle - 1];
-  const previous = !preview && steps[start - 2];
-  const upcoming = steps.slice(start - 1, PHASES[phase][1]);
-  const earlier = new Map();
-  for (const row of steps.slice(0, Math.max(0, start - 2))) {
-    for (const f of row.ahead) {
-      if (f.step > start && !previous?.ahead.some(item => item.name === f.name)) earlier.set(f.name, { ...f, reserve: f.reserve.filter(part => part.step >= start) });
-    }
-  }
+  const { previous, upcoming, earlier } = phaseOutline(cycle, start, phase, preview);
   return <section className="route" aria-label="Rebirth outline">
     {previous && <div className="route-recap">
       <h2>After RB {previous.step}</h2>
       <AfterStep row={previous} highlight={highlight} />
     </div>}
-    {!preview && earlier.size > 0 && <details className="route-earlier">
-      <summary>Earlier fusion opportunities · {earlier.size}</summary>
-      {[...earlier.values()].map(f => <RecipeAction key={f.name} fusion={f} highlight={highlight} />)}
+    {earlier.length > 0 && <details className="route-earlier">
+      <summary>Earlier fusion opportunities <b>{earlier.length}</b></summary>
+      {earlier.map(f => <RecipeAction key={f.name} fusion={f} highlight={highlight} />)}
     </details>}
     <ol>
       {upcoming.map((row, i) => <li key={row.step}>
@@ -171,8 +165,8 @@ export default function CyclePlanner({ cycle, rebirth, controls }) {
       <div className="cp-tools">
         {picks.length > 0 && <div className="cp-picks">
           <b>Upgrade chip trait</b>
-          {picks.map(d => <button key={d.name} {...highlight(d.name)}>
-            {d.name} <small>{d.first <= rebirth && 'if kept · '}to RB {d.last}</small>
+          {picks.map(d => <button key={d.name} {...highlight(d.name)} title={`RB ${d.first}–${d.last}`}>
+            {d.name} <small>RB {d.first}–{d.last}</small>
           </button>)}
         </div>}
         <Budget cycle={cycle} rebirth={rebirth} />

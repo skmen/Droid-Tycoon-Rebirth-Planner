@@ -34,8 +34,11 @@
 .cp-picks button { font-weight:700; }
 .cp-budget { margin-left:auto; color:var(--muted); }
 .cp-budget[open] { width:100%; }
-.cp-totals { display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,1fr)); gap:10px; margin-top:12px; }
-.cp-totals b { display:block; color:var(--ink); }
+.cp-totals { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-top:12px; }
+.cp-totals span { padding:8px; border:1px solid var(--line); border-radius:4px; }
+.cp-totals b { display:block; color:var(--ink); font-variant-numeric:tabular-nums; }
+.cp-totals [aria-current=step] { color:var(--gold); font-weight:700; border-color:currentColor; background:color-mix(in srgb,var(--gold) 8%,var(--card)); }
+.cp-totals [aria-current=step]::before { content:'▸ '; }
 .cp summary, .cp-lookup summary { cursor:pointer; font-size:13px; color:var(--muted); }
 .cp summary:hover, .cp-lookup summary:hover { color:var(--accent); }
 .cp nav { display:grid; grid-template-columns:repeat(4,1fr); margin:14px 0 8px; border-bottom:1px solid var(--line); }
@@ -63,6 +66,7 @@
   .cp-budget { margin:0; }
 }
 @media(max-width:700px) {
+  .cp-totals { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .cp-top { grid-template-columns:1fr; padding:14px; gap:12px; }
   .cp-controls { border:0; max-width:235px; }
   .cp-targets button { font-size:13px; }
@@ -100,7 +104,18 @@
 .route-recipe p { margin:8px 0; font-size:13px; }
 .route-reserve { color:var(--gold); }
 .route .cp-cost { padding:4px 0 0; max-width:490px; }
-.route-earlier { margin:12px 0 0 26px; }
+.route-earlier {
+  margin:12px 0 0 26px; border:1px solid var(--gold); border-radius:5px;
+  background:color-mix(in srgb,var(--gold) 8%,var(--card));
+}
+.route-earlier > summary {
+  padding:13px 16px; color:var(--gold); font-size:14px; font-weight:700;
+}
+.route-earlier > summary b {
+  display:inline-block; min-width:24px; margin-left:6px; padding:1px 6px;
+  text-align:center; border-radius:3px; background:var(--target); color:#151b21;
+}
+.route-earlier > .route-recipe { margin:0 10px 10px; }
 .route li > details { padding-top:10px; border-top:1px solid var(--line); }
 @media(max-width:600px) {
   .route ol { padding-left:12px; }

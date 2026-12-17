@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CYCLES, FUSION_RECIPES, parseRaw } from '../src/data.js';
-import { BUDGETS, OUTLINES, cyclePlan, fusionPlan, phaseOf } from '../src/plannerLogic.js';
+import { BUDGETS, OUTLINES, cyclePlan, fusionPlan, phaseOf, phaseOutline, PHASES } from '../src/plannerLogic.js';
 
 test('phase goals count one keeper plus every spare copy', () => {
   const early = cyclePlan(1, 6);
@@ -98,4 +98,47 @@ test('every outline accounts for every target and avoids spending future keepers
       }
     }
   }
+});
+
+test('each cycle keeps its two longest-lived trait picks across RBs and previews', () => {
+  CYCLES.forEach((rows, index) => {
+    const cycle = index + 1;
+    const uses = new Map();
+    for (const { step, raw } of rows) {
+      for (const { name } of parseRaw(raw)) {
+        if (!uses.has(name)) uses.set(name, []);
+        uses.get(name).push(step);
+      }
+    }
+    const longest = [...uses.values()].map(steps => steps.at(-1) - steps[0]).sort((a, b) => b - a).slice(0, 2);
+    const picks = cyclePlan(cycle, 0).picks;
+    assert.deepEqual(picks.map(p => p.last - p.first), longest);
+    for (let rb = 0; rb <= rows.length; rb++) {
+      assert.deepEqual(cyclePlan(cycle, rb).picks, picks);
+    }
+    for (const phase of PHASES.keys()) {
+      assert.deepEqual(cyclePlan(cycle, 25, phase).picks, picks);
+    }
+  });
+});
+
+test('all phase previews render the full range without a recap or earlier opportunities', () => {
+  for (const index of CYCLES.keys()) {
+    PHASES.forEach(([from, to], phase) => {
+      const cycle = index + 1;
+      const plan = cyclePlan(cycle, 25, phase);
+      const outline = phaseOutline(cycle, plan.start, phase, true);
+      assert.equal(outline.upcoming[0].step, from);
+      assert.equal(outline.upcoming.at(-1).step, to);
+      assert.equal(outline.previous, null);
+      assert.deepEqual(outline.earlier, []);
+    });
+  }
+});
+
+test('earlier fusions exclude the most recent recap and expire when due', () => {
+  const hasBiBit = start => phaseOutline(1, start, phaseOf(start), false).earlier.some(f => f.name === 'BI-BIT');
+  assert.equal(hasBiBit(6), false);
+  assert.equal(hasBiBit(7), true);
+  assert.equal(hasBiBit(47), false);
 });
