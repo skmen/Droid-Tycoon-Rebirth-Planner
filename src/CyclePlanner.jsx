@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CYCLES, FUSION_RECIPES, KYBER_COLORS, TIER_STYLE, tierCovers } from './data.js';
-import FusionCollection from './FusionCollection.jsx';
+import PlannerViews from './PlannerViews.jsx';
 import { LEVELS, PHASES, cyclePlan, phaseOf, phaseOutline } from './plannerLogic.js';
 import './cyclePlanner.css';
 import ShoppingList from './ShoppingList.jsx';
@@ -28,7 +28,7 @@ function Budget({ cycle, rebirth, budget }) {
         </span>
       ))}
     </div>
-    <p>Cycle {cycle} includes {fmt(budget.fusion)} chips for fusion droids. Counts use your saved fusion variants and assume all other copies start at Default and retain upgrades. Kyber crystals are separate.</p>
+    <p>Cycle {cycle} includes {fmt(budget.fusion)} chips for fusion droids. Counts use saved variants and assume unrecorded copies start at Default and retain upgrades. Kyber crystals are separate.</p>
   </details>;
 }
 
@@ -100,7 +100,7 @@ function AfterStep({ row, highlight }) {
   </>;
 }
 
-function Outline({ cycle, start, phase, highlight, preview, scenario }) {
+function Outline({ collection, cycle, start, phase, highlight, preview, scenario }) {
   const { previous, upcoming, earlier } = phaseOutline(cycle, start, phase, preview, scenario.outline);
   return <section className="route" aria-label="Rebirth outline">
     {previous && <div className="route-recap">
@@ -119,9 +119,16 @@ function Outline({ cycle, start, phase, highlight, preview, scenario }) {
           <small>{row.credits} credits · {fmt(scenario.budget.steps[row.step - 1])} chips</small>
         </div>
         <div className="route-line route-needs">
-          {row.targets.map(d => <button key={d.name} {...highlight(d.via ?? d.name)}>
-            {d.name} <Tier tier={d.tier} /> {!d.candidates && <Coverage target={d} />}
-          </button>)}
+          {row.targets.map(d => <span key={d.name} className="dc-target">
+            <button {...highlight(d.via ?? d.name)}>
+              {d.name} <Tier tier={d.tier} /> <Coverage target={d} />
+            </button>
+            {!preview && !d.via && (!d.ownedTier || !tierCovers(d.ownedTier, d.tier)) &&
+              <button className="dc-record" aria-label={'Record ' + d.name + ' at ' + d.tier}
+                onClick={() => collection.change(d.name, d.ownedTier, d.tier)}>
+                {d.ownedTier ? '↑ Upgrade' : '+ Add'}
+              </button>}
+          </span>)}
         </div>
         {row.targets.filter(d => d.alternatives?.length).map(d =>
           <p className="route-sub" key={d.name}>
@@ -137,7 +144,7 @@ function Outline({ cycle, start, phase, highlight, preview, scenario }) {
   </section>;
 }
 
-export default function CyclePlanner({ cycle, rebirth, controls, scenario, setFusion, children }) {
+export default function CyclePlanner({ cycle, rebirth, controls, scenario, collection }) {
   const [view, setView] = useState('Shopping List');
   const [preview, setPreview] = useState(null);
   const [pinned, setPinned] = useState(null);
@@ -192,22 +199,23 @@ export default function CyclePlanner({ cycle, rebirth, controls, scenario, setFu
             {d.name} <small>RB {d.first}–{d.last}</small>
           </button>)}
         </div>}
-        <FusionCollection cycle={cycle} owned={scenario.owned} onChange={setFusion} />
         <Budget cycle={cycle} rebirth={rebirth} budget={scenario.budget} />
       </div>
     </div>
-    <div className="cp-views" role="group" aria-label="Planner view">
-      {['Shopping List', 'Rebirth Planner', 'Search Droids'].map(label =>
-        <button key={label} aria-pressed={view === label} onClick={() => {
-          setView(label);
-          setPreview(null);
-          setPinned(null);
-          setHover(null);
-        }}>{label}</button>)}
-    </div>
-    {view === 'Search Droids' ? children : view === 'Shopping List' ? <>
+    <PlannerViews key={cycle} view={view} collection={collection} scenario={scenario} rebirth={rebirth}
+      onView={label => {
+        setView(label);
+        setPreview(null);
+        setPinned(null);
+        setHover(null);
+      }} />
+    {collection.unsaved && <p role="alert">Browser storage unavailable. Changes will be lost on reload.</p>}
+    {collection.notice && <div className="dc-toast" role="status">{collection.notice.text}
+      <button onClick={collection.undo}>Undo</button>
+    </div>}
+    {view === 'Droid Inventory' ? null : view === 'Shopping List' ? <>
       <Sales sales={sales} rebirth={rebirth} />
-      <ShoppingList key={cycle} cycle={cycle} droids={droids} active={active} related={related}
+      <ShoppingList collection={collection} key={cycle} cycle={cycle} droids={droids} active={active} related={related}
         pinned={pinned} onClear={() => { setPinned(null); setHover(null); }} />
     </> : <>
     <nav aria-label="Phase preview">
@@ -220,7 +228,7 @@ export default function CyclePlanner({ cycle, rebirth, controls, scenario, setFu
     {preview !== null && <button className="cp-back" onClick={() => { setPreview(null); setPinned(null); }}>
       Previewing Phase {preview + 1} · Return to RB {rebirth}
     </button>}
-    {phase >= 0 && <Outline scenario={scenario} key={cycle + '-' + start} cycle={cycle} start={start} phase={phase}
+    {phase >= 0 && <Outline collection={collection} scenario={scenario} key={cycle + '-' + start} cycle={cycle} start={start} phase={phase}
       highlight={highlight} preview={preview !== null} />}
     {phase < 0 && <Sales sales={sales} rebirth={rebirth} />}
     </>}

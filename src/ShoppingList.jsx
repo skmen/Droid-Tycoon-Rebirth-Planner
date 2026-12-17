@@ -3,18 +3,7 @@ import { FUSION_RECIPES } from './data.js';
 import { RARITIES, shoppingRows } from './shoppingLogic.js';
 import './shoppingList.css';
 
-function readMarks(key) {
-  try {
-    const saved = JSON.parse(localStorage.getItem(key));
-    if (Array.isArray(saved)) return new Set(saved);
-  } catch { /* Storage may be unavailable. */ }
-  return new Set();
-}
-
-export default function ShoppingList({ cycle, droids, active, related, pinned, onClear }) {
-  const key = 'nextrebirth-shopping-' + cycle;
-  const [marks, setMarks] = useState(() => readMarks(key));
-  const [unsaved, setUnsaved] = useState(false);
+export default function ShoppingList({ cycle, collection, droids, active, related, pinned, onClear }) {
   const [hideDone, setHideDone] = useState(false);
   const [compact, setCompact] = useState(true);
   const [focused, setFocused] = useState(false);
@@ -25,24 +14,19 @@ export default function ShoppingList({ cycle, droids, active, related, pinned, o
     const row = selectedRow.current;
     if (!pinned || !row) return;
     const { top, bottom } = row.getBoundingClientRect();
-    if (top < 55 || bottom > window.innerHeight - 10) {
+    if (top < 120 || bottom > window.innerHeight - 10) {
       row.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     }
   }, [pinned]);
 
-  const rows = shoppingRows(droids, marks);
+  const rows = shoppingRows(droids, collection.items);
   const acquired = rows.reduce((n, r) => n + r.count, 0);
   const total = rows.reduce((n, r) => n + r.total, 0);
 
-  function change(slot) {
-    const updated = new Set(marks);
-    if (updated.has(slot)) updated.delete(slot);
-    else updated.add(slot);
-    setMarks(updated);
-    try {
-      localStorage.setItem(key, JSON.stringify([...updated]));
-      setUnsaved(false);
-    } catch { setUnsaved(true); }
+  function change(name, add) {
+    const last = collection.items.findLast(d => d.name === name);
+    if (add) collection.change(name, null, 'DEFAULT');
+    else if (last) collection.change(name, last.tier, null);
   }
 
   function board(expanded) {
@@ -67,7 +51,7 @@ export default function ShoppingList({ cycle, droids, active, related, pinned, o
           {expanded ? 'Exit focus' : 'Focus view'}
         </button>
       </div>
-      {unsaved && <p role="status">Browser storage unavailable. Marks will be lost when you leave this view.</p>}
+      {expanded && collection.notice && <button onClick={collection.undo}>{collection.notice.text} · Undo</button>}
       <div className="belt-columns">
         {RARITIES.map(rarity => {
           const items = rows.filter(r => r.rarity === rarity.toUpperCase());
@@ -80,19 +64,19 @@ export default function ShoppingList({ cycle, droids, active, related, pinned, o
               {visible.map(r => <div className="belt-row" key={r.name} data-done={!r.add}
                 ref={!expanded && r === firstMatch ? selectedRow : undefined}
                   data-match={matches(r.name) ? 'selected' : related.has(r.name) ? 'related' : undefined} title={r.uses}>
-                <button className="belt-add" onClick={() => change(r.add || r.remove)}
+                <button className="belt-add" onClick={() => change(r.name, r.add)}
                   aria-label={(r.add ? 'Acquire ' : 'Undo one ') + r.name + ', ' + r.count + ' of ' + r.total}>
                   <span className="belt-check" data-partial={r.count > 0 && !!r.add}>{!r.add && '✓'}</span>
                   {dense ? <><b>{r.name}</b><small>{r.total > 1 ? r.count + '/' + r.total : r.add ? 'RB ' + r.step : ''}</small></> :
                   <span><b>{r.name}</b><small>{r.add ? 'RB ' + r.step : 'Acquired'}{r.total > 1 && ' · ' + r.count + '/' + r.total}</small></span>}
                 </button>
-                {r.count > 0 && <button className="belt-minus" aria-label={'Remove one ' + r.name} onClick={() => change(r.remove)}>−</button>}
+                {r.count > 0 && <button className="belt-minus" aria-label={'Remove one ' + r.name} onClick={() => change(r.name, false)}>−</button>}
               </div>)}
             </div>
             </section>;
         })}
       </div>
-      <p className="belt-note">RB shows the next use. Fractions show copies acquired. Hover for all uses. Marks are saved per cycle on this device.</p>
+      <p className="belt-note">RB shows the next use. Fractions show copies acquired. Hover for all uses. Purchases add Default copies to Droid Inventory for this cycle.</p>
     </section>;
   }
 

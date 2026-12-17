@@ -77,11 +77,3 @@ export function loadFusions() {
     return {};
   }
 }
-
-export function saveFusions(fusions) {
-  try {
-    localStorage.setItem(FUSION_KEY, JSON.stringify(fusions));
-  } catch {
-    // The planner still works in memory when browser storage is blocked.
-  }
-}

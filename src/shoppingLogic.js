@@ -9,8 +9,11 @@ export function shoppingRows(droids, acquired) {
       Array.from({ length: count }, (_, i) => ({ step, key: [name, fusion, step, i].join(':') })));
     if (direct.length) slots.push({ step: direct[0].step, key: name });
     slots.sort((a, b) => a.step - b.step);
-    const missing = slots.filter(slot => !acquired.has(slot.key));
-    const held = slots.filter(slot => acquired.has(slot.key));
+    // Old lists tracked specific slots. Inventory copies can fill any open slot.
+    const count = Array.isArray(acquired) ? acquired.filter(d => d.name === name).length : null;
+    const has = (slot, i) => count === null ? acquired.has(slot.key) : i < count;
+    const missing = slots.filter((slot, i) => !has(slot, i));
+    const held = slots.filter(has);
     return {
       name, rarity: RARITY_BY_NAME[name], total: slots.length, count: held.length,
       add: missing[0]?.key, remove: held.at(-1)?.key,

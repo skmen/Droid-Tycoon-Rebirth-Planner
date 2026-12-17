@@ -68,10 +68,11 @@ const traitPicks = CYCLES.map(rows => buildCycleRoadmap(rows)
 // copies, even if another fusion contains the same ingredient.
 export function fusionScenario(cycle, collection = {}) {
   const base = requirements[cycle - 1];
-  const owned = Object.fromEntries(Object.entries(collection).filter(([name, tier]) =>
-    Object.hasOwn(FUSION_RECIPES, name) && Object.hasOwn(TIER_ORDER, tier)));
+  const highest = Object.fromEntries(Object.entries(collection).filter(([name, tier]) =>
+    Object.hasOwn(RARITY_BY_NAME, name) && Object.hasOwn(TIER_ORDER, tier)));
+  const owned = Object.fromEntries(Object.entries(highest).filter(([name]) => FUSION_RECIPES[name]));
   const names = Object.keys(owned);
-  if (!names.length) return { uses: base, budget: BUDGETS[cycle - 1], outline: OUTLINES[cycle - 1], owned };
+  if (!Object.keys(highest).length) return { uses: base, budget: BUDGETS[cycle - 1], outline: OUTLINES[cycle - 1], owned };
 
   const uses = base.filter(use => !owned[use.fusion]).map(use => {
     if (use.fusion) return use;
@@ -79,10 +80,12 @@ export function fusionScenario(cycle, collection = {}) {
     const candidates = names.filter(name => FUSION_RECIPES[name].includes(use.name));
     const via = candidates.find(name => tierCovers(owned[name], use.tier));
     if (via) return { ...use, via };
+    if (highest[use.name]) use = { ...use, ownedTier: highest[use.name] };
+    if (use.ownedTier && tierCovers(use.ownedTier, use.tier)) return use;
     // An under-tier fusion is an upgrade option, never confirmed coverage.
     return candidates.length ? { ...use, candidates } : use;
   });
-  return { uses, budget: budgetFor(uses, owned), outline: buildOutline(CYCLES[cycle - 1], uses), owned };
+  return { uses, budget: budgetFor(uses, highest), outline: buildOutline(CYCLES[cycle - 1], uses), owned };
 }
 
 export function cyclePlan(cycle, rebirth, preview = null, scenario = fusionScenario(cycle)) {
@@ -103,7 +106,7 @@ export function cyclePlan(cycle, rebirth, preview = null, scenario = fusionScena
     const { name, step, fusion, count } = use;
     lastUse.set(use.via ?? name, step);
     for (const candidate of use.candidates ?? []) lastUse.set(candidate, step);
-    if (use.via || use.ownedTier) continue;
+    if (use.via || (use.ownedTier && FUSION_RECIPES[name])) continue;
     if (step < start) continue;
     if (!fusion && FUSION_RECIPES[name]) {
       fusions.push({ ...use, plan: fusionPlan(name, use.tier) });
