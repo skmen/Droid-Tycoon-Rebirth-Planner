@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { FUSION_RECIPES, RARITY_BY_NAME, TIER_STYLE } from './data.js';
 import { collectionRows, emptyFilters, NAMES, TIERS } from './collection.js';
 import { RARITIES } from './shoppingLogic.js';
@@ -19,17 +19,24 @@ function Filter({ label, value, options, onChange, disabled }) {
   </select>;
 }
 
-function DroidCard({ row, change, draft, showRecipe }) {
+function DroidCard({ row, change, draft, followHighest, showRecipe, addVariant }) {
   const { name, tier, count, action, detail, priority } = row;
   const next = TIERS[TIERS.indexOf(tier) + 1];
   const recipe = FUSION_RECIPES[name];
   const { bg, fg } = TIER_STYLE[tier];
   const setTier = value => draft ? draft(value) : change(name, tier, value);
+  function upgrade() {
+    if (count) change(name, tier, next);
+    if (draft) draft(followHighest ? undefined : next);
+  }
   const add = () => change(name, null, tier);
   const label = name + ' ' + tier;
-  return <article className="dc-row" data-rarity={RARITY_BY_NAME[name]} data-priority={priority}>
+  return <article className="dc-row" data-rarity={RARITY_BY_NAME[name]} data-priority={priority} data-multiple={row.total > 1}>
     <div className="dc-info">
       <strong>{name} {recipe && <span>Fusion</span>}</strong>
+      {draft && row.total > 0 && <small className="dc-held">Owned {row.total} · {row.breakdown}</small>}
+      {!draft && <button className="dc-new-tier" onClick={() => addVariant(name)}
+        aria-label={'Add another variant of ' + name + ' from ' + tier}>+ Add variant</button>}
       <div>{action && <b>{action}</b>} <small>{detail}</small></div>
       {recipe && showRecipe && <small>Parts · {recipe.join(' + ')}</small>}
     </div>
@@ -40,8 +47,8 @@ function DroidCard({ row, change, draft, showRecipe }) {
           {TIERS.map(t => <option key={t}>{t}</option>)}
         </select>
       </label>
-      <button disabled={!next} aria-label={'Upgrade ' + label} title={next || 'Highest variant'}
-        onClick={() => setTier(next)}>{next ? '↑' : '✓'}</button>
+      <button disabled={!next} aria-label={(count ? 'Upgrade ' : 'Select next variant for ') + label} title={next || 'Highest variant'}
+        onClick={upgrade}>{next ? '↑' : '✓'}</button>
     </div>
     {count ? <div className="dc-quantity">
       <button aria-label={'Remove one ' + label} onClick={() => change(name, tier, null)}>−</button>
@@ -52,6 +59,7 @@ function DroidCard({ row, change, draft, showRecipe }) {
 }
 
 export default function PlannerViews({ view, onView, collection, scenario, rebirth }) {
+  const search = useRef(null);
   const [query, setQuery] = useState('');
   const [scope, setScope] = useState('Owned');
   const [filters, setFilters] = useState(emptyFilters);
@@ -99,7 +107,7 @@ export default function PlannerViews({ view, onView, collection, scenario, rebir
           setQuery('');
           onView(label);
         }}>{label}</button>)}
-      <label>Search: <input type="search" autoComplete="off" value={query}
+      <label>Search: <input ref={search} type="search" autoComplete="off" value={query}
         placeholder={!active || catalog ? (active && scope === 'Fusions' ? 'Fusions' : 'All droids') : 'Owned droids'}
         onFocus={e => { if (!active) openCatalog(); e.target.select(); }}
         onChange={e => setQuery(e.target.value)} onKeyDown={onKey} /></label>
@@ -107,7 +115,7 @@ export default function PlannerViews({ view, onView, collection, scenario, rebir
     {active && <section className="dc" aria-label={inventory}>
       <div className="dc-heading">
         <div><h2>Droid inventory <small>{items.length} {items.length === 1 ? 'copy' : 'copies'}</small></h2>
-          <small>{catalog ? 'Set a variant above the list to add copies at that tier.' :
+          <small>{catalog ? 'Choose a variant, then tap + to add a copy. Changing the selection keeps your existing copies.' :
             'Tap a variant to change it. ↑ upgrades one copy.'}</small>
         </div>
         <div className="dc-scopes">{scopes.map((s,i) =>
@@ -131,7 +139,13 @@ export default function PlannerViews({ view, onView, collection, scenario, rebir
       <div className="dc-grid">
         {rows.map(row => <DroidCard key={row.name + ':' + row.tier} row={row} change={change}
           showRecipe={query.trim() || scope === 'Fusions'}
-          draft={!row.count || (catalog && filters.variant)
+          addVariant={name => {
+            openCatalog();
+            setQuery(name);
+            search.current.closest('.cp-views').scrollIntoView({ block: 'start' });
+          }}
+          followHighest={!filters.variant && collection.highest[row.name] === row.tier}
+          draft={catalog
             ? tier => setDrafts({ ...drafts, [row.name]: tier }) : null} />)}
       </div>
       <p>Only active droids count. The rest area counts toward rebirths. The Droidex doesn’t.</p>

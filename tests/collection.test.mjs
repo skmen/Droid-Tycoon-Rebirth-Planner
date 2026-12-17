@@ -61,3 +61,20 @@ test('Kyber filter includes all colors and protects the highest copy', () => {
   assert.equal(matches.find(d => d.tier === 'KYBER GREEN').action,'Sell');
   assert.match(matches.find(d => d.tier === 'KYBER YELLOW').detail,/Covers LOADLIFTER/);
 });
+
+test('R7 catalog selection is independent of held variants and Owned groups exact tiers', () => {
+  const items = [copy('R7','GALACTIC')];
+  const catalog = list => collectionRows(list, [], 'All droids', 'R7', emptyFilters, { R7: 'STELLAR' });
+  const [draft] = catalog(items);
+  assert.equal(draft.tier, 'STELLAR');
+  assert.equal(draft.count, 0);
+  assert.equal(draft.breakdown, 'GALACTIC ×1');
+  const both = changeCopy(items, draft.name, null, draft.tier);
+  assert.equal(catalog(both)[0].breakdown, 'STELLAR ×1 · GALACTIC ×1');
+  assert.equal(catalog(both)[0].total, 2);
+  assert.deepEqual(rows(both,'Owned',{},'R7').map(d => [d.tier,d.count]).sort(),
+    [['GALACTIC',1],['STELLAR',1]]);
+  const upgraded = changeCopy(both,'R7','GALACTIC','STELLAR');
+  assert.equal(catalog(upgraded)[0].breakdown, 'STELLAR ×2');
+  assert.equal(rows(upgraded,'Owned',{},'R7').length, 1);
+});

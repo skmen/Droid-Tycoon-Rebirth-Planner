@@ -66,13 +66,15 @@ export function collectionRows(items, uses, scope, query, filters, drafts) {
     if (!name.includes(q) || (scope === 'Fusions' && !FUSION_RECIPES[name])) continue;
     if (filters.type && TYPE_BY_NAME[name] !== filters.type) continue;
     if (filters.rarity && RARITY_BY_NAME[name] !== filters.rarity) continue;
-    const preset = !owned && filters.variant;
-    const variants = preset || !tiers.length && !owned
-      ? [drafts[name] ?? (preset || 'DEFAULT')] : [...new Set(tiers)];
+    // Catalog selectors prepare a purchase. Only Owned edits a particular copy.
+    const counts = new Map();
+    for (const tier of tiers) counts.set(tier, (counts.get(tier) ?? 0) + 1);
+    const variants = owned ? [...counts.keys()] : [drafts[name] ?? (filters.variant || tiers[0] || 'DEFAULT')];
+    const breakdown = [...counts].map(([variant, qty]) => variant + ' ×' + qty).join(' · ');
     const slots = parts.flatMap(d => Array(d.count).fill(d));
     for (const tier of variants) {
       if (owned && filters.variant && tier.split(' ')[0] !== filters.variant) continue;
-      const count = tiers.filter(t => t === tier).length;
+      const count = counts.get(tier) ?? 0;
       const higher = tiers.indexOf(tier);
       const spare = Math.min(count, Math.max(0, higher + count - keeper - slots.length));
       const part = slots[Math.max(0, higher - keeper)];
@@ -94,7 +96,7 @@ export function collectionRows(items, uses, scope, query, filters, drafts) {
         action = count ? 'Keep' : 'Needed';
       }
       const priority = action.startsWith('Sell') ? 0 : action === 'Fuse now' ? 1 : action === 'Save for fusion' ? 2 : 3;
-      rows.push({ name, tier, count, action, detail, priority });
+      rows.push({ name, tier, count, action, detail, priority, breakdown, total: tiers.length });
     }
   }
   if (q) rows.sort((a,b) => Number(b.name === q) - Number(a.name === q) || Number(b.name.startsWith(q)) - Number(a.name.startsWith(q)));

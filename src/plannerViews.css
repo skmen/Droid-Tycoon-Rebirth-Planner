@@ -91,3 +91,12 @@
   .dc-info { grid-column:1/-1; }
   .dc-filters select { font-size:11px; }
 }
+.dc-info .dc-held { display:block; color:var(--accent); font-weight:700; margin-top:4px; }
+.dc-info button.dc-new-tier { display:block; padding:5px 0; color:var(--accent); font-size:12px; font-weight:600; }
+@media(max-width:760px) {
+  .dc-row[data-multiple=true] { grid-template-columns:1fr 94px; }
+  .dc-row[data-multiple=true] .dc-info { grid-column:1/-1; }
+  .dc-row[data-multiple=true] .dc-info button.dc-new-tier { float:right; padding:2px 0; }
+  .dc-row[data-multiple=true]:not([data-priority="3"]) .dc-info { display:block; }
+  .dc-row[data-multiple=true]:not([data-priority="3"]) .dc-info>div { max-width:none; text-align:left; margin-top:5px; }
+}
