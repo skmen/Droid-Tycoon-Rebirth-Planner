@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CYCLES, FUSION_RECIPES, TIER_STYLE } from './data.js';
-import { BUDGETS, LEVELS, PHASES, cyclePlan, phaseOf, phaseOutline } from './plannerLogic.js';
+import { CYCLES, FUSION_RECIPES, TIER_STYLE, tierCovers } from './data.js';
+import FusionCollection from './FusionCollection.jsx';
+import { LEVELS, PHASES, cyclePlan, phaseOf, phaseOutline } from './plannerLogic.js';
 import './cyclePlanner.css';
 import ShoppingList from './ShoppingList.jsx';
 
@@ -11,12 +12,11 @@ function Tier({ tier }) {
   return <span className="cp-tier" data-tier={tier} style={{ '--tier-bg': bg, '--tier-fg': fg }}>{tier === 'DEFAULT' ? 'BASE' : tier}</span>;
 }
 
-function Budget({ cycle, rebirth }) {
-  const budget = BUDGETS[cycle - 1];
+function Budget({ cycle, rebirth, budget }) {
   const currentPhase = phaseOf(rebirth + 1);
-  const left = budget.steps.slice(rebirth).reduce((a, b) => a + b, 0);
+  const needed = budget.steps.slice(rebirth).reduce((a, b) => a + b, 0);
   return <details className="cp-budget">
-    <summary>Chip budget · {fmt(left)} left</summary>
+    <summary>Chip budget · {fmt(needed)} needed</summary>
     <div className="cp-totals">
       {budget.phases.map((n, i) => (
         <span key={i} aria-current={i === currentPhase ? 'step' : undefined}>
@@ -24,7 +24,7 @@ function Budget({ cycle, rebirth }) {
         </span>
       ))}
     </div>
-    <p>Cycle {cycle} includes {fmt(budget.fusion)} chips for fusion droids. Counts assume Default copies, retained upgrades and no early spending. Kyber crystals are separate.</p>
+    <p>Cycle {cycle} includes {fmt(budget.fusion)} chips for fusion droids. Counts use your saved fusion variants and assume all other copies start at Default and retain upgrades. Kyber crystals are separate.</p>
   </details>;
 }
 
@@ -51,6 +51,16 @@ function Sales({ sales, rebirth }) {
   </div>;
 }
 
+function Coverage({ target }) {
+  const { via, ownedTier, tier } = target;
+  if (via) return <small className="cp-covered">✓ Covered by {via}</small>;
+  if (target.candidates) return <small>Or upgrade {target.candidates.join(' / ')}</small>;
+  if (!ownedTier) return null;
+  return tierCovers(ownedTier, tier)
+    ? <small className="cp-covered">✓ Owned</small>
+    : <small>Upgrade from {ownedTier}</small>;
+}
+
 function RecipeAction({ fusion, highlight, due = false }) {
   const { name, tier, parts, step, reserve, freed } = fusion;
   return <div className="route-recipe">
@@ -66,7 +76,9 @@ function RecipeAction({ fusion, highlight, due = false }) {
       <span key={part.name}>{i > 0 && '+ '}<button {...highlight(part.name)}>{part.name} ×{part.count}</button></span>
     )}</div>
     {reserve?.map(part => <p key={part.name + part.step} className="route-reserve">
-      Reserve {part.count ?? 1} other {part.name} for {part.fusion && part.fusion + ' at '}RB {part.step}.
+      {part.fusion
+        ? <>Reserve {part.count} other {part.name} for {part.fusion} at RB {part.step}.</>
+        : <>{name} at {part.tier} or higher covers {part.name} at RB {part.step}. Otherwise keep a separate copy.</>}
     </p>)}
     <FusionCost fusion={fusion} />
   </div>;
@@ -77,15 +89,15 @@ function AfterStep({ row, highlight }) {
     {row.ahead.map(f => <RecipeAction key={f.name} fusion={f} highlight={highlight} />)}
     {row.keep.length > 0 && <div className="route-line"><strong>Keep</strong>
       {row.keep.map(d => <button key={d.name} {...highlight(d.name)}>
-        {d.name} <small>→ {d.tier} · RB {d.step}</small>
+        {d.name} <small>{d.optional && 'optional upgrade '}→ {d.tier} · RB {d.step}</small>
       </button>)}
     </div>}
     {row.sell.length > 0 && <div className="route-line route-sell"><strong>Sell</strong>{row.sell.join(' · ')}</div>}
   </>;
 }
 
-function Outline({ cycle, start, phase, highlight, preview }) {
-  const { previous, upcoming, earlier } = phaseOutline(cycle, start, phase, preview);
+function Outline({ cycle, start, phase, highlight, preview, scenario }) {
+  const { previous, upcoming, earlier } = phaseOutline(cycle, start, phase, preview, scenario.outline);
   return <section className="route" aria-label="Rebirth outline">
     {previous && <div className="route-recap">
       <h2>After RB {previous.step}</h2>
@@ -100,11 +112,17 @@ function Outline({ cycle, start, phase, highlight, preview }) {
         <div className="route-heading">
           <h2>RB {row.step}</h2>
           {!i && !preview && <strong>Next</strong>}
-          <small>{row.credits} credits · {fmt(BUDGETS[cycle - 1].steps[row.step - 1])} chips</small>
+          <small>{row.credits} credits · {fmt(scenario.budget.steps[row.step - 1])} chips</small>
         </div>
         <div className="route-line route-needs">
-          {row.targets.map(d => <button key={d.name} {...highlight(d.name)}>{d.name} <Tier tier={d.tier} /></button>)}
+          {row.targets.map(d => <button key={d.name} {...highlight(d.via ?? d.name)}>
+            {d.name} <Tier tier={d.tier} /> {!d.candidates && <Coverage target={d} />}
+          </button>)}
         </div>
+        {row.targets.filter(d => d.alternatives?.length).map(d =>
+          <p className="route-sub" key={d.name}>
+            <strong>{d.alternatives.join(' or ')}</strong> at {d.tier} or higher can cover {d.name}.
+          </p>)}
         {row.due.map(f => <RecipeAction key={f.name} fusion={f} highlight={highlight} due />)}
         <details open={i === 0 || row.ahead.length > 0}>
           <summary>After RB {row.step}</summary>
@@ -115,13 +133,13 @@ function Outline({ cycle, start, phase, highlight, preview }) {
   </section>;
 }
 
-export default function CyclePlanner({ cycle, rebirth, controls }) {
+export default function CyclePlanner({ cycle, rebirth, controls, scenario, setFusion }) {
   const [shopping, setShopping] = useState(true);
   const [preview, setPreview] = useState(null);
   const [pinned, setPinned] = useState(null);
   const [hover, setHover] = useState(null);
   useEffect(() => { setPreview(null); setPinned(null); setHover(null); }, [cycle, rebirth]);
-  const plan = useMemo(() => cyclePlan(cycle, rebirth, preview), [cycle, rebirth, preview]);
+  const plan = useMemo(() => cyclePlan(cycle, rebirth, preview, scenario), [cycle, rebirth, preview, scenario]);
   const { droids, picks, fusions, phase, start, sales } = plan;
   const next = CYCLES[cycle - 1][rebirth];
   const active = pinned || hover;
@@ -155,9 +173,10 @@ export default function CyclePlanner({ cycle, rebirth, controls }) {
         {next ? <div>
           <h2>RB {next.step} requirements</h2>
           <div className="cp-targets">{plan.targets.map(d =>
-            <button key={d.name} disabled={preview !== null} {...highlight(d.name)}>
+            <button key={d.name} disabled={preview !== null} {...highlight(d.via ?? d.name)}>
               <b>{d.name}</b>
               <Tier tier={d.tier} />
+              <Coverage target={d} />
               {d.tier !== d.maxTier && <small>Max <strong>{d.maxTier}</strong> · RB {d.maxStep}</small>}
             </button>)}</div>
         </div> : <b>Cycle complete. Use SRB to start the next cycle.</b>}
@@ -169,7 +188,8 @@ export default function CyclePlanner({ cycle, rebirth, controls }) {
             {d.name} <small>RB {d.first}–{d.last}</small>
           </button>)}
         </div>}
-        <Budget cycle={cycle} rebirth={rebirth} />
+        <FusionCollection cycle={cycle} owned={scenario.owned} onChange={setFusion} />
+        <Budget cycle={cycle} rebirth={rebirth} budget={scenario.budget} />
       </div>
     </div>
     <div className="cp-views" role="group" aria-label="Planner view">
@@ -196,7 +216,7 @@ export default function CyclePlanner({ cycle, rebirth, controls }) {
     {preview !== null && <button className="cp-back" onClick={() => { setPreview(null); setPinned(null); }}>
       Previewing Phase {preview + 1} · Return to RB {rebirth}
     </button>}
-    {phase >= 0 && <Outline key={cycle + '-' + start} cycle={cycle} start={start} phase={phase}
+    {phase >= 0 && <Outline scenario={scenario} key={cycle + '-' + start} cycle={cycle} start={start} phase={phase}
       highlight={highlight} preview={preview !== null} />}
     {phase < 0 && <Sales sales={sales} rebirth={rebirth} />}
     </>}

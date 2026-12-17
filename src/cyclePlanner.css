@@ -125,3 +125,14 @@
   .route-heading small { width:100%; }
   .route-line { gap:6px; }
 }
+
+.cp-collection { font-size:13px; color:var(--muted); }
+.cp-collection[open] { width:100%; }
+.cp-collection > div { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:8px; }
+.cp-collection label { display:grid; grid-template-columns:1fr auto; align-items:center; padding:8px; gap:4px; background:var(--subtle); }
+.cp-collection b { color:var(--ink); }
+.cp-collection small { grid-column:1/-1; }
+.cp-collection select { font:inherit; background:var(--card); color:var(--ink); border:1px solid var(--panel-edge); padding:6px; border-radius:4px; }
+.cp .cp-covered { color:var(--green); }
+.route-sub { margin:5px 0 10px; color:var(--muted); font-size:12px; }
+.route-sub strong { color:var(--accent); }

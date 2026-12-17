@@ -34,6 +34,7 @@ export default function TableRow({ theme, row, gridCols, showRarityCol, expanded
           }}
         >
           <FusionDroid name={row.name} />{row.count > 1 && ` ×${row.count}`}
+          {row.covers && <div style={{ fontSize: 11, color: theme.keepFg }}>Covers {row.covers}</div>}
           {row.fusion && <div style={{ fontSize: 11, color: theme.textSecondary }}>For <FusionDroid name={row.fusion} /></div>}
         </div>
         <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 11, color: theme.textSecondary, textAlign: 'center' }}>

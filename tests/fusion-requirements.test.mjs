@@ -24,7 +24,7 @@ test('inventory reserves recipe quantities before suggesting duplicate sales or 
   assert.match(advice[0].reason, /RB 44, FUS-3/);
   const finished = copy('FUS-3', 4, 'KYBER GREEN');
   assert.equal(recommendInventory([copies[0], finished], fus3, 43)[0].action, 'SELL');
-  assert.equal(recommendInventory([copies[0], { ...finished, tier: 'KYBER BLUE' }], fus3, 43)[0].action, 'KEEP');
+  assert.equal(recommendInventory([copies[0], { ...finished, tier: 'KYBER' }], fus3, 43)[0].action, 'KEEP');
 });
 
 test('direct requirements keep their copy when another copy is needed for a recipe', () => {

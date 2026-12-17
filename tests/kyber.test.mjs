@@ -35,6 +35,8 @@ test('inventory and roadmap use the specific color after a generic Kyber require
   const checked = recommendInventory(copies, rows, 39);
   assert.deepEqual(checked.map((d) => d.action), ['SELL', 'SELL', 'KEEP']);
   assert.equal(checked[2].targetStep, 41);
-  assert.match(recommendInventory(copies.slice(0, 1), rows, 40)[0].reason, /need KYBER GREEN/);
+  const blue = recommendInventory(copies.slice(0, 1), rows, 40)[0];
+  assert.equal(blue.action, 'KEEP');
+  assert.equal(blue.target, 'KYBER GREEN');
   assert.match(recommendInventory(copies.slice(1, 2), rows, 40)[0].reason, /Set this copy's Kyber color/);
 });

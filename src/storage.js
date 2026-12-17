@@ -66,3 +66,22 @@ export function saveCalculatorState(state) {
     // localStorage unavailable (e.g. private browsing quota) — persistence is best-effort
   }
 }
+
+const FUSION_KEY = 'nextrebirth-fusions';
+
+export function loadFusions() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(FUSION_KEY));
+    return saved && typeof saved === 'object' ? saved : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveFusions(fusions) {
+  try {
+    localStorage.setItem(FUSION_KEY, JSON.stringify(fusions));
+  } catch {
+    // The planner still works in memory when browser storage is blocked.
+  }
+}

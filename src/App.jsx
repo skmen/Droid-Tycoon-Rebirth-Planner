@@ -1,11 +1,11 @@
 import CyclePlanner from './CyclePlanner.jsx';
-import { BUDGETS } from './plannerLogic.js';
+import { fusionScenario } from './plannerLogic.js';
 import { useEffect, useMemo, useState } from 'react';
-import { CYCLES, DARK, KYBER_COLORS, LIGHT, RARITY_BY_NAME, rarityText, TIER_ORDER, TIER_STYLE, TYPE_BY_NAME, clampRebirth, describeRequirement, parseRaw, remainingRequirements } from './data.js';
+import { CYCLES, DARK, KYBER_COLORS, LIGHT, RARITY_BY_NAME, rarityText, TIER_ORDER, TIER_STYLE, TYPE_BY_NAME, clampRebirth, describeRequirement, parseRaw } from './data.js';
 import TableRow from './TableRow.jsx';
 import AdUnit from './AdUnit.jsx';
 import { SiteHeader, SiteFooter } from './SiteNavigation.jsx';
-import { loadPersistedState, savePersistedState } from './storage.js';
+import { loadPersistedState, savePersistedState, loadFusions, saveFusions } from './storage.js';
 
 // Ads paused site-wide while switching monetization approach — flip this back
 // to re-enable (and restore the "Show ads" row in SettingsMenu and the
@@ -53,7 +53,19 @@ export default function App() {
 
   const theme = dark ? DARK : LIGHT;
   const rows = CYCLES[cycle - 1];
-  const remaining = useMemo(() => remainingRequirements(rows, rebirth), [rows, rebirth]);
+  const [collections, setCollections] = useState(loadFusions);
+  const scenario = useMemo(() => fusionScenario(cycle, collections[cycle]), [cycle, collections]);
+  const remaining = useMemo(() => scenario.uses.filter(d => d.step > rebirth).map(d =>
+    d.via ? { ...d, name: d.via, covers: d.name } : d), [scenario, rebirth]);
+
+  function setFusion(name, tier) {
+    const owned = { ...scenario.owned };
+    if (tier) owned[name] = tier;
+    else delete owned[name];
+    const updated = { ...collections, [cycle]: owned };
+    setCollections(updated);
+    saveFusions(updated);
+  }
   const showRarityCol = !isMobile;
   const gridCols = isMobile ? '1fr 56px 76px 92px' : '1fr 60px 85px 90px 100px';
 
@@ -145,7 +157,15 @@ export default function App() {
       };
     } else {
       const upcomingMatches = remaining.filter((use) => use.name === targetName);
-      if (upcomingMatches.length) {
+      const substitutes = remaining.filter(d => d.covers === targetName);
+      const option = remaining.find(d => d.candidates?.includes(targetName));
+      if (!upcomingMatches.length && option) {
+        verdict = { badge: 'UPGRADE OPTION', bg: theme.unlockBg, fg: theme.unlockFg,
+          detail: `Upgrade ${targetName} to ${option.tier} to cover ${option.name} at RB ${option.step}.` };
+      } else if (!upcomingMatches.length && substitutes.length) {
+        verdict = { badge: 'COVERED', bg: theme.keepBg, fg: theme.keepFg,
+          detail: substitutes.map(d => d.name + ' covers RB ' + d.step).join(' · ') };
+      } else if (upcomingMatches.length) {
         const fusion = upcomingMatches.some((use) => use.fusion);
         verdict = { badge: fusion ? 'KEEP FOR FUSION' : '⚠ KEEP', bg: theme.sellBg, fg: theme.sellFg,
           detail: upcomingMatches.map(describeRequirement).join(' · ') };
@@ -195,7 +215,7 @@ export default function App() {
           </div>
         )}
 
-        <CyclePlanner cycle={cycle} rebirth={rebirth} controls={
+        <CyclePlanner cycle={cycle} rebirth={rebirth} scenario={scenario} setFusion={setFusion} controls={
           <div className="cp-controls">
             <div>
               <label htmlFor="rebirth">Current rebirth</label>
@@ -219,7 +239,7 @@ export default function App() {
               }}>→ {nextRow.step}</button>}
             </div>
             {hasNext && <small title={nextRow.unlocks ? 'Unlocks ' + nextRow.unlocks : undefined}>
-              {nextRow.credits} credits · {BUDGETS[cycle - 1].steps[rebirth].toLocaleString('en-US')} chips
+              {nextRow.credits} credits · {scenario.budget.steps[rebirth].toLocaleString('en-US')} chips
             </small>}
           </div>
         } />
@@ -360,7 +380,7 @@ export default function App() {
               <div>
                 Required droids must be <strong style={{ color: theme.text }}>active</strong> in your base — the rest area counts, the Droidex doesn't.
               </div>
-              <div>Higher tiers cover lower ones for the same droid. From RB 41, Kyber requirements also need the listed color.</div>
+              <div>Higher variants cover lower ones. Kyber colors increase from Green to Blue to Purple to Yellow.</div>
             </div>
         </details>
 

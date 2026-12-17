@@ -1,4 +1,4 @@
-import { CYCLES, FUSION_RECIPES, RARITY_BY_NAME, TIER_ORDER, buildCycleRoadmap, highestRequiredTier, remainingRequirements } from './data.js';
+import { CYCLES, FUSION_RECIPES, RARITY_BY_NAME, TIER_ORDER, buildCycleRoadmap, highestRequiredTier, remainingRequirements, tierCovers } from './data.js';
 
 export const PHASES = [[1, 9], [10, 23], [24, 40], [41, 50]];
 export const phaseOf = step => PHASES.findIndex(([start, end]) => step >= start && step <= end);
@@ -28,17 +28,17 @@ export function fusionPlan(name, tier) {
   return { ...best, inputs, output, saved: sum(inputs) - best.cost };
 }
 
-function budgetFor(uses) {
-  const reached = new Map();
+function budgetFor(uses, owned = {}) {
+  const reached = new Map(Object.entries(owned).map(([name, tier]) => [name, TIER_ORDER[tier]]));
   const steps = Array(50).fill(0);
   const phases = PHASES.map(() => 0);
   let fusion = 0;
-  for (const { name, tier, step, fusion: ingredient } of uses) {
-    if (ingredient) continue;
+  for (const { name, tier, step, fusion: ingredient, via } of uses) {
+    if (ingredient || via) continue;
     const from = reached.get(name) ?? 0;
     const to = TIER_ORDER[tier];
     if (from >= to) continue;
-    const cost = FUSION_RECIPES[name] && !from
+    const cost = FUSION_RECIPES[name] && !from && !owned[name]
       ? fusionPlan(name, tier).cost
       : sum(rates(name).slice(from, to));
     reached.set(name, to);
@@ -50,7 +50,7 @@ function budgetFor(uses) {
 }
 
 const requirements = CYCLES.map(rows => remainingRequirements(rows, 0));
-export const BUDGETS = requirements.map(budgetFor);
+export const BUDGETS = requirements.map(uses => budgetFor(uses));
 
 // A trait stays on the keeper. Its full-cycle value doesn't shrink when the
 // player advances or previews a different phase. Fusion inputs are consumed.
@@ -64,8 +64,29 @@ const traitPicks = CYCLES.map(rows => buildCycleRoadmap(rows)
     a.first - b.first || a.name.localeCompare(b.name))
   .slice(0, 2));
 
-export function cyclePlan(cycle, rebirth, preview = null) {
-  const uses = requirements[cycle - 1];
+// Only direct requirements can use a substitute. A recipe still needs physical
+// copies, even if another fusion contains the same ingredient.
+export function fusionScenario(cycle, collection = {}) {
+  const base = requirements[cycle - 1];
+  const owned = Object.fromEntries(Object.entries(collection).filter(([name, tier]) =>
+    Object.hasOwn(FUSION_RECIPES, name) && Object.hasOwn(TIER_ORDER, tier)));
+  const names = Object.keys(owned);
+  if (!names.length) return { uses: base, budget: BUDGETS[cycle - 1], outline: OUTLINES[cycle - 1], owned };
+
+  const uses = base.filter(use => !owned[use.fusion]).map(use => {
+    if (use.fusion) return use;
+    if (owned[use.name]) return { ...use, ownedTier: owned[use.name] };
+    const candidates = names.filter(name => FUSION_RECIPES[name].includes(use.name));
+    const via = candidates.find(name => tierCovers(owned[name], use.tier));
+    if (via) return { ...use, via };
+    // An under-tier fusion is an upgrade option, never confirmed coverage.
+    return candidates.length ? { ...use, candidates } : use;
+  });
+  return { uses, budget: budgetFor(uses, owned), outline: buildOutline(CYCLES[cycle - 1], uses), owned };
+}
+
+export function cyclePlan(cycle, rebirth, preview = null, scenario = fusionScenario(cycle)) {
+  const { uses } = scenario;
   // Keep the next RB independent of phase previews. Recipe inputs have no tier.
   const direct = uses.filter(use => !use.fusion && use.step > rebirth);
   const targets = direct.filter(use => use.step === rebirth + 1).map(use => {
@@ -80,7 +101,9 @@ export function cyclePlan(cycle, rebirth, preview = null) {
   const fusions = [];
   for (const use of uses) {
     const { name, step, fusion, count } = use;
-    lastUse.set(name, step);
+    lastUse.set(use.via ?? name, step);
+    for (const candidate of use.candidates ?? []) lastUse.set(candidate, step);
+    if (use.via || use.ownedTier) continue;
     if (step < start) continue;
     if (!fusion && FUSION_RECIPES[name]) {
       fusions.push({ ...use, plan: fusionPlan(name, use.tier) });
@@ -118,20 +141,29 @@ export function cyclePlan(cycle, rebirth, preview = null) {
 function buildOutline(rows, uses) {
   const direct = uses.filter(use => !use.fusion);
   const ingredients = uses.filter(use => use.fusion);
-  const recipes = direct.filter(d => FUSION_RECIPES[d.name]).map(d => ({
+  const cycleFusions = direct.filter(d => FUSION_RECIPES[d.name]);
+  const recipes = cycleFusions.filter(d => !d.ownedTier).map(d => ({
     ...d, plan: fusionPlan(d.name, d.tier),
     parts: ingredients.filter(part => part.fusion === d.name && part.step === d.step),
   }));
 
   return rows.map(row => {
     const { step } = row;
-    const targets = direct.filter(d => d.step === step);
+    const targets = direct.filter(d => d.step === step).map(d => {
+      if (d.via || FUSION_RECIPES[d.name]) return d;
+      const alternatives = cycleFusions.filter(f => FUSION_RECIPES[f.name].includes(d.name)).map(f => f.name);
+      return { ...d, alternatives: [...new Set([...(d.candidates ?? []), ...alternatives])] };
+    });
     const keep = [];
     const sell = [];
     const released = new Set();
-    for (const { name } of targets) {
-      const next = direct.find(d => d.name === name && d.step > step);
+    const providers = new Set(targets.map(d => d.via ?? d.name));
+    for (const name of providers) {
+      const later = direct.find(d => (d.via ?? d.name) === name && d.step > step);
+      const next = later?.via ? { ...later, name: later.via } : later;
+      const upgrade = direct.find(d => d.step > step && d.candidates?.includes(name));
       if (next) keep.push(next);
+      else if (upgrade) keep.push({ name, tier: upgrade.tier, step: upgrade.step, optional: true });
       else if (ingredients.some(d => d.name === name && d.step > step)) released.add(name);
       else sell.push(name);
     }
@@ -141,7 +173,7 @@ function buildOutline(rows, uses) {
         const freed = f.parts.filter(part => released.has(part.name)).map(part => part.name);
         const reserve = [];
         for (const part of f.parts) {
-          const last = direct.findLast(d => d.name === part.name);
+          const last = direct.findLast(d => !d.via && d.name === part.name);
           if (last && last.step > step) reserve.push(last);
           // If a duplicate ingredient feeds another recipe, don't spend its copies twice.
           reserve.push(...ingredients.filter(d => d.name === part.name && d.step > step && d.step !== f.step));
@@ -154,8 +186,7 @@ function buildOutline(rows, uses) {
 
 export const OUTLINES = CYCLES.map((rows, i) => buildOutline(rows, requirements[i]));
 
-export function phaseOutline(cycle, start, phase, preview) {
-  const steps = OUTLINES[cycle - 1];
+export function phaseOutline(cycle, start, phase, preview, steps = OUTLINES[cycle - 1]) {
   const upcoming = steps.slice(start - 1, PHASES[phase][1]);
   // A preview has no completed step and must never infer player history.
   if (preview || start === 1) return { upcoming, previous: null, earlier: [] };

@@ -82,7 +82,8 @@ export function rarityText(rarity, dark) {
 }
 
 export function tierCovers(owned, required) {
-  if (KYBER_COLORS.includes(required)) return owned === required;
+  // Kyber colors share one chip tier but have their own coverage order.
+  if (KYBER_COLORS.includes(required)) return KYBER_COLORS.indexOf(owned) >= KYBER_COLORS.indexOf(required);
   return TIER_ORDER[owned] >= TIER_ORDER[required];
 }
 
@@ -122,6 +123,7 @@ export function remainingRequirements(rows, rebirth, inventory = []) {
 }
 
 export function describeRequirement(use) {
+  if (use.covers) return `RB ${use.step} (${use.tier} for ${use.covers})`;
   if (!use.fusion) return `RB ${use.step} (${use.tier})`;
   const quantity = use.count > 1 ? ` ×${use.count}` : '';
   return `Required for FUSION (RB ${use.step}, ${use.fusion})${quantity}`;
