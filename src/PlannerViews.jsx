@@ -19,7 +19,7 @@ function Filter({ label, value, options, onChange, disabled }) {
   </select>;
 }
 
-function DroidCard({ row, change, draft, followHighest, showRecipe, addVariant }) {
+function DroidCard({ row, change, draft, followHighest, showRecipe, searchTerm, addVariant }) {
   const { name, tier, count, action, detail, priority } = row;
   const next = TIERS[TIERS.indexOf(tier) + 1];
   const recipe = FUSION_RECIPES[name];
@@ -38,7 +38,10 @@ function DroidCard({ row, change, draft, followHighest, showRecipe, addVariant }
       {!draft && <button className="dc-new-tier" onClick={() => addVariant(name)}
         aria-label={'Add another variant of ' + name + ' from ' + tier}>+ Add variant</button>}
       <div>{action && <b>{action}</b>} <small>{detail}</small></div>
-      {recipe && showRecipe && <small>Parts · {recipe.join(' + ')}</small>}
+      {recipe && showRecipe && <small>Parts · {recipe.map((part, i) =>
+        <span key={i}>{i > 0 && ' + '}{searchTerm && part.includes(searchTerm)
+          ? <mark>{part}</mark> : part}</span>
+      )}</small>}
     </div>
     <div className="dc-variant">
       <label style={{ background: bg, color: fg }}>
@@ -61,6 +64,7 @@ function DroidCard({ row, change, draft, followHighest, showRecipe, addVariant }
 export default function PlannerViews({ view, onView, collection, scenario, rebirth }) {
   const search = useRef(null);
   const [query, setQuery] = useState('');
+  const searchTerm = query.trim().toUpperCase();
   const [scope, setScope] = useState('Owned');
   const [filters, setFilters] = useState(emptyFilters);
   const [drafts, setDrafts] = useState({});
@@ -95,8 +99,11 @@ export default function PlannerViews({ view, onView, collection, scenario, rebir
     if (e.key === 'Escape') {
       setQuery('');
       e.currentTarget.blur();
-    } else if (e.key === 'Enter' && query.trim() && rows.length === 1 && !e.nativeEvent.isComposing) {
-      change(rows[0].name, null, rows[0].tier);
+    } else if (e.key === 'Enter' && searchTerm && !e.nativeEvent.isComposing) {
+      // A recipe matching only by ingredient isn't a request to add the output.
+      const matches = rows.filter(row => row.name.includes(searchTerm));
+      if (matches.length !== 1) return;
+      change(matches[0].name, null, matches[0].tier);
       e.currentTarget.select();
     }
   }
@@ -108,7 +115,7 @@ export default function PlannerViews({ view, onView, collection, scenario, rebir
           onView(label);
         }}>{label}</button>)}
       <label>Search: <input ref={search} type="search" autoComplete="off" value={query}
-        placeholder={!active || catalog ? (active && scope === 'Fusions' ? 'Fusions' : 'All droids') : 'Owned droids'}
+        placeholder={!active || catalog ? (active && scope === 'Fusions' ? 'Fusion or part' : 'Droid or part') : 'Owned droids'}
         onFocus={e => { if (!active) openCatalog(); e.target.select(); }}
         onChange={e => setQuery(e.target.value)} onKeyDown={onKey} /></label>
     </div>
@@ -138,7 +145,7 @@ export default function PlannerViews({ view, onView, collection, scenario, rebir
       </div>}
       <div className="dc-grid">
         {rows.map(row => <DroidCard key={row.name + ':' + row.tier} row={row} change={change}
-          showRecipe={query.trim() || scope === 'Fusions'}
+          showRecipe={searchTerm || scope === 'Fusions'} searchTerm={searchTerm}
           addVariant={name => {
             openCatalog();
             setQuery(name);

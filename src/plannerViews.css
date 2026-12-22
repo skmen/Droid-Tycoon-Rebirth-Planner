@@ -100,3 +100,4 @@
   .dc-row[data-multiple=true]:not([data-priority="3"]) .dc-info { display:block; }
   .dc-row[data-multiple=true]:not([data-priority="3"]) .dc-info>div { max-width:none; text-align:left; margin-top:5px; }
 }
+.dc-info mark { background:var(--target); color:#151b21; font-weight:700; padding:1px 3px; border-radius:3px; }

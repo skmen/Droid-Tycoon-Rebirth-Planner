@@ -78,3 +78,13 @@ test('R7 catalog selection is independent of held variants and Owned groups exac
   assert.equal(catalog(upgraded)[0].breakdown, 'STELLAR ×2');
   assert.equal(rows(upgraded,'Owned',{},'R7').length, 1);
 });
+
+test('BB9 finds every fusion once, including recipes outside the cycle', () => {
+  const recipes = ['HV-EE', 'QIK-BIT', 'RO-TOR'];
+  const names = (scope, filters = {}) => rows([], scope, filters, ' bb9 ').map(d => d.name);
+  assert.deepEqual(names('Fusions'), recipes);
+  assert.deepEqual(names('All droids'), ['BB9', ...recipes, 'BB9000']);
+  assert.deepEqual(names('All droids', { type: 'Fusion' }), recipes);
+  assert.deepEqual(rows([copy('HV-EE'), copy('LOW-MO')], 'Owned', {}, 'bb9').map(d => d.name), ['HV-EE']);
+  assert.ok(rows([], 'Fusions', {}, 'loadlift').some(d => d.name === 'LOW-MO'));
+});

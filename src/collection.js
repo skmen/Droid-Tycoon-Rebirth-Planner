@@ -63,7 +63,9 @@ export function collectionRows(items, uses, scope, query, filters, drafts) {
   const rows = [];
   for (const [name, plan] of plans) {
     const { tiers, keeper, direct, parts, optional } = plan;
-    if (!name.includes(q) || (scope === 'Fusions' && !FUSION_RECIPES[name])) continue;
+    const recipe = FUSION_RECIPES[name];
+    if (scope === 'Fusions' && !recipe) continue;
+    if (!name.includes(q) && !recipe?.some(part => part.includes(q))) continue;
     if (filters.type && TYPE_BY_NAME[name] !== filters.type) continue;
     if (filters.rarity && RARITY_BY_NAME[name] !== filters.rarity) continue;
     // Catalog selectors prepare a purchase. Only Owned edits a particular copy.
@@ -99,7 +101,15 @@ export function collectionRows(items, uses, scope, query, filters, drafts) {
       rows.push({ name, tier, count, action, detail, priority, breakdown, total: tiers.length });
     }
   }
-  if (q) rows.sort((a,b) => Number(b.name === q) - Number(a.name === q) || Number(b.name.startsWith(q)) - Number(a.name.startsWith(q)));
+  if (q) {
+    const rank = ({ name }) => {
+      if (name === q) return 0;
+      if (FUSION_RECIPES[name]?.includes(q)) return 1;
+      if (name.startsWith(q)) return 2;
+      return name.includes(q) ? 3 : 4;
+    };
+    rows.sort((a, b) => rank(a) - rank(b));
+  }
   else if (owned) rows.sort((a,b) => a.priority - b.priority);
   return rows;
 }
